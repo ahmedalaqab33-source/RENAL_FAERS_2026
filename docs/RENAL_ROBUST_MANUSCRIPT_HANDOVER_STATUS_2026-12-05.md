@@ -4,18 +4,20 @@ This public note records the boundary between the synthetic software repository 
 
 ## Internal preparation status
 
-The internal handover assembled on 2026-12-05 uses scoped output packages dated 2026-12-03:
+The internal handover assembled on 2026-12-05 preserves the existing scoped analysis, numerical validation, evidence preparation, and figure exports:
 
 - The master analysis package reports **PASS_DESCRIPTIVE_ANALYSIS_ONLY**.
 - The numerical validation package reports **PASS_NUMERICAL_VALIDATION_ONLY**.
 - The evidence closure package reports **PASS_EVIDENCE_PREPARATION_ONLY**.
 - The figure package reports **PASS_EXPORT_ONLY**.
 
-These labels describe bounded technical work. They do not establish clinical validity, methodological approval, independent human verification, scientific sign-off, or permission to publish conclusions.
+The latest completed joint-review selections have been reconciled internally. Recorded reviewer selections do not by themselves establish that evidence is sufficient, complete formal consensus, document reviewer attestation, or authorize final scientific approval.
 
-## Open gates
+## Readiness
 
-The internal evidence closure records candidate evidence for 12 methodological requirements, with **0 of 12 approved** in that closure. Clinical and methodological approval, historical warning adjudication, final analysis-policy decisions, novelty verification, and publication freeze remain pending. Therefore the internal readiness classification is **BLOCKED BY CRITICAL SCIENTIFIC ISSUES**.
+**Manuscript drafting may begin with explicit scope limits**, using only preserved outputs and descriptive FAERS report-level disproportionality language. Unresolved method definitions must remain author queries; reported drug-name strings must not be converted into ingredient-level claims without verified mapping evidence.
+
+**Manuscript finalization and journal submission are not ready.** Formal consensus/resolution, reviewer attestation, evidence closure for key method definitions, and authorized final scientific approval remain outstanding. The publication freeze remains HOLD. The handover package details the open items.
 
 ## Public repository boundary
 
