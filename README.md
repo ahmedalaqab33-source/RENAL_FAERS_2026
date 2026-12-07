@@ -47,6 +47,24 @@ Requirements: Python 3.12+ and base R 4.6.1; no package installation is needed.
 
 An exit code of 0 indicates scoped synthetic suites passed. It does not validate clinical endpoint definitions, identity adjudication, the private source-to-MASTER pipeline, or drug-event interpretation. See [reproducibility](docs/REPRODUCIBILITY.md).
 
+## Scientific reproducibility (identity-policy study)
+
+Evidence date 2026-12-07. Full detail, commands and limits: [scientific reproducibility](docs/SCIENTIFIC_REPRODUCIBILITY.md).
+
+| Tier | Scope | Who can run it | Status |
+|---|---|---|---|
+| 1 Synthetic validation | P0–P5 policies, 2×2 cells, ROR/CI, zero cells, ranks, Bland–Altman, regression and checkpoint behaviour on a hand-derived synthetic FAERS fixture | Anyone | Executed; CI on Windows and Ubuntu |
+| 2 Independent numerical reproduction | Every downstream statistic re-derived from 2×2 counts by an independent implementation | Author (private inputs) | Executed locally; all compared values within pre-declared tolerance |
+| 3 Publication outputs | Tables numerically reproduced; figures regenerated | Author (private inputs) | Tables: numerical. Figures: visual equivalence only |
+| 4 End-to-end | 35 FDA legacy archives → original ingestion, collision and policy scripts → independent counts and statistics → tables | Author (public FDA archives + private registers and dictionary) | Executed locally; original-stage outputs byte-identical except one row-order difference |
+
+Run Tier 1 yourself:
+
+    python -m pip install -r environment/requirements-reproducibility.txt
+    python reproduce.py synthetic
+
+Tiers 2–4 need private inputs (see [data availability](DATA_AVAILABILITY.md)) and are **not publicly reproducible**. The V1.2/V2.1 generator scripts were not recovered; their outputs were re-derived independently. See the [original implementation register](docs/ORIGINAL_SCRIPT_REGISTER.md).
+
 ## Scientific safeguards
 
 - A reporting association is not incidence, risk, causality, or confirmation of a clinical signal.
@@ -56,13 +74,13 @@ An exit code of 0 indicates scoped synthetic suites passed. It does not validate
 - The 0.80-1.25 ROR-ratio interval remains exploratory; its original rationale was not recovered.
 - P08-A1 authorization for expanded application remains unresolved.
 - Existing ethics records are deferred/on hold; no approval or exemption is claimed.
-- Historical Olson/sessionInfo diagnostics remain unexplained.
+- Historical Olson/sessionInfo diagnostics remain unexplained; a 2026-12-07 probe under `TZ=UTC` (R 4.6.1) converted time zones correctly.
 
 Read the [public methods note](docs/RENAL_ROBUST_PUBLIC_METHODS.md) and [limitations](docs/LIMITATIONS.md).
 
 ## Citation and status
 
-See [CITATION.cff](CITATION.cff). The MIT license applies to software only, not to FDA records, MedDRA, RxNorm, or third-party materials. The manuscript is in finalization; this repository does not assert acceptance, publication, DOI assignment, or full end-to-end reproducibility.
+See [CITATION.cff](CITATION.cff). The MIT license applies to software only, not to FDA records, MedDRA, RxNorm, or third-party materials. The manuscript is in finalization; this repository does not assert submission, acceptance, publication or DOI assignment. End-to-end reproduction has been executed on the author's workstation only; it is not publicly reproducible because it depends on private inputs.
 
 ## Navigation
 

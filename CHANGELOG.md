@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — scientific reproducibility, 2026-12-07
+
+- Adds independent reproduction code: P0–P5 policy counting from the legacy database (`g2_policy_counts.py`), stdlib statistics from 2×2 cells (`paired_statistics.py`) and a tolerance-declared reconciliation tool (`reconcile.py`).
+- Adds a checkpoint/resume runner recording input, code and output SHA-256, environment fingerprint, runtime and peak memory.
+- Adds `reproduce.py` entry point (synthetic, preflight, verify, upstream, end-to-end); private inputs come from a local config and are never committed.
+- Adds a hand-derived synthetic legacy-FAERS fixture and 15 Tier 1 tests; new `scientific-reproducibility.yml` workflow on Windows and Ubuntu.
+- Fixes PR #4 CI: regenerates `RELEASE_MANIFEST.csv` for the presentation files, and allows static site assets only under `docs/` (text assets still screened; PNG signature checked).
+- Documents local Tier 2–4 evidence, a recovered quantile definition, a row-order determinism finding in the original collision script, and what was not reproduced.
+
 ## Unreleased — portfolio publication candidate, 2026-11-10
 
 - Reuses draft PRs #1 and #2: project profile, strict aggregate publisher, regression coverage and exact-byte checkout policy.

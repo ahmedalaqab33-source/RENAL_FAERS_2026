@@ -1,0 +1,2 @@
+# Tested 2026-12-07 on Windows 11 (Python 3.14.7) and pinned for CI (Python 3.12).
+duckdb==2.0.1
