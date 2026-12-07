@@ -1,7 +1,8 @@
 # Synthetic legacy-FAERS fixture for P0–P5 identity policies (Tier 1)
 
 **Entirely synthetic.** No FDA record, case number, drug name or MedDRA distribution is used.
-`ACUTE KIDNEY INJURY`, `NAUSEA` and `PROTEINURIA` are ordinary words used as labels; the file
+Reaction labels are neutral synthetic tokens (`SYN RENAL EVENT`, `SYN NONRENAL EVENT`,
+`SYN SECONDARY RENAL EVENT`); no MedDRA term or code is used. The file
 `dictionary.csv` is a two-row synthetic stand-in for the private 85-term renal dictionary.
 
 The expected values in `EXPECTED_POLICY_COUNTS.csv` and `EXPECTED_POLICY_CELLS.csv` were
