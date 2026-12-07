@@ -2,6 +2,11 @@
 from pathlib import Path
 import csv,hashlib,math,re
 ALLOWED={'.md','.py','.R','.csv','.json','.cff','.txt'}
+# Static research-site assets are allowed ONLY under docs/. Text assets are still scanned for
+# personal paths and credential patterns; PNG files must carry a valid PNG signature.
+SITE_TEXT={'.svg','.css','.html'}
+SITE_BINARY={'.png'}
+NAMED={'LICENSE','.gitattributes','.github/workflows/synthetic-qc.yml','.github/workflows/project-metrics-validation.yml','.github/workflows/scientific-reproducibility.yml'}
 def metrics(a,b,c,d):
     v=(a,b,c,d)
     if any(type(x) not in (int,float) or x<0 or x>2**53-1 or not math.isfinite(x) or x!=int(x) for x in v):raise ValueError('invalid counts')
@@ -21,8 +26,12 @@ def scan(root):
         if p.is_symlink():findings.append((str(p.relative_to(root)),'SYMLINK'));continue
         if not p.is_file():continue
         rel=p.relative_to(root).as_posix();secure_relative(rel)
-        if p.suffix not in ALLOWED and rel not in {'LICENSE','.gitattributes','.github/workflows/synthetic-qc.yml','.github/workflows/project-metrics-validation.yml'}:findings.append((rel,'DISALLOWED_TYPE'));continue
+        site=rel.startswith('docs/')
+        if p.suffix not in ALLOWED and rel not in NAMED and not (site and p.suffix in SITE_TEXT|SITE_BINARY):findings.append((rel,'DISALLOWED_TYPE'));continue
         if p.stat().st_size>2097152:findings.append((rel,'SIZE_LIMIT'));continue
+        if site and p.suffix in SITE_BINARY:
+            if p.read_bytes()[:8]!=bytes.fromhex('89504e470d0a1a0a'):findings.append((rel,'BINARY_SIGNATURE'))
+            continue
         try:t=p.read_text(encoding='utf-8-sig')
         except UnicodeError:findings.append((rel,'ENCODING'));continue
         if personal.search(t):findings.append((rel,'PERSONAL_PATH'))
