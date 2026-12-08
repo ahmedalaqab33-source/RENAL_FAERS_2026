@@ -2,7 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it using this metadata."
 type: software
 title: "RENAL-FAERS: reproducibility software for report-identity and deduplication policies in renal pharmacovigilance"
-version: "0.2.0-dev"
+version: "0.2.0"
+date-released: "2026-12-08"
+url: "https://ahmedalaqab33-source.github.io/RENAL_FAERS_2026/"
 authors:
   - family-names: "Alaqab"
     given-names: "Ahmed"
@@ -22,3 +24,14 @@ keywords:
   - deduplication
   - disproportionality analysis
   - reproducibility
+  - clinical data science
+  - drug safety
+  - real-world evidence
+  - pharmacoepidemiology
+  - healthcare data
+  - research software
+  - scientific computing
+  - data engineering
+  - DuckDB
+  - R
+  - Python
