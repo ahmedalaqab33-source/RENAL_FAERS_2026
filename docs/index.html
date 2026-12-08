@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RENAL-FAERS · Reproducible renal drug-safety analytics</title>
+  <meta name="description" content="RENAL-FAERS: how report-identity and de-duplication choices change renal pharmacovigilance signals in FDA spontaneous reports, with independent reproduction software and cross-platform validation.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0E2133">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RENAL-FAERS · Reproducible renal drug-safety analytics">
+  <meta property="og:description" content="Report identity, de-duplication policies and disproportionality in FAERS — with independent reproduction and cross-platform validation.">
+  <meta property="og:url" content="https://ahmedalaqab33-source.github.io/RENAL_FAERS_2026/">
+  <meta property="og:image" content="https://ahmedalaqab33-source.github.io/RENAL_FAERS_2026/assets/social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <nav aria-label="Main navigation">
+    <a class="brand" href="#home">RENAL-FAERS</a>
+    <ul>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#reproducibility">Reproducibility</a></li>
+      <li><a href="#quality">Quality</a></li>
+      <li><a href="#documentation">Documentation</a></li>
+      <li><a href="#researcher">Researcher</a></li>
+      <li><a href="#citation">Cite</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="home">
+    <img class="banner" src="assets/renal-faers-research-banner.svg" alt="RENAL-FAERS — reproducible renal drug-safety analytics on FDA spontaneous reports" width="1280" height="320">
+    <div class="hero-text">
+      <p class="lead">How much do report-identity and de-duplication choices change renal drug-safety signals in FAERS — and can every number be reproduced independently?</p>
+      <p>RENAL-FAERS applies six explicit report-identity policies to the FDA legacy adverse-event files (2004–2012), compares reporting odds ratios label by label, and re-implements the analysis in independent, tested code.</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026">View the repository</a>
+        <a class="button ghost" href="#reproducibility">Run the public checks</a>
+      </p>
+    </div>
+  </section>
+
+  <aside class="notice" aria-label="Scope">
+    <strong>Scope</strong>
+    <p>This site and repository contain software, synthetic data and documentation only — no FAERS records, no licensed terminology and no unpublished study results. The manuscript is in preparation; no submission, acceptance or DOI is claimed.</p>
+  </aside>
+
+  <section class="section" id="research">
+    <p class="eyebrow">Research</p>
+    <h2>Why report identity matters for renal drug safety</h2>
+    <div class="grid3">
+      <article class="card"><h3>Clinical problem</h3><p>Medication-related harm to the kidneys is common and often preventable. Spontaneous reports are a primary post-marketing source for renal safety signals.</p></article>
+      <article class="card"><h3>Analytical challenge</h3><p>One case can appear as several report versions, follow-ups replace records and identifiers occasionally collide. Each resolution choice changes the denominators of every disproportionality analysis.</p></article>
+      <article class="card"><h3>Approach</h3><p>Six identity policies, P0–P5, are applied to the same data. P3 (FDA ISR replacement, then CASE de-duplication) is the reference; results are compared label by label.</p></article>
+    </div>
+    <div class="policies" role="list" aria-label="Identity policies">
+      <span role="listitem"><b>P0</b>row level</span><span role="listitem"><b>P1</b>ISR latest</span><span role="listitem"><b>P2</b>CASE de-dup</span><span role="listitem" class="ref"><b>P3</b>reference</span><span role="listitem"><b>P4</b>supported replace</span><span role="listitem"><b>P5</b>exclude collisions</span>
+    </div>
+    <p class="small">Reporting associations are not incidence, risk or causation. Report units are not patients.</p>
+  </section>
+
+  <section class="section" id="architecture">
+    <p class="eyebrow">Architecture</p>
+    <h2>From FDA archives to verified outputs</h2>
+    <figure class="diagram"><img src="assets/architecture.svg" alt="Scientific architecture: FDA legacy archives, SHA-256 source integrity, ingestion into DuckDB, report-identity collision inventory, identity policies P0–P5, analytical units, per-label disproportionality, paired comparison against P3, sensitivity analyses, independent reproduction and outputs." loading="lazy" width="1200" height="680"></figure>
+    <div class="grid2">
+      <figure class="card fig"><a href="assets/FIG01_COMPUTATIONAL_DATA_ARCHITECTURE.svg"><img src="assets/FIG01_COMPUTATIONAL_DATA_ARCHITECTURE.png" alt="Method diagram: computational data architecture separating the comparative analysis from annual reporting context" loading="lazy"></a><figcaption><b>Method figure 1.</b> Computational data architecture (method diagram; no effect sizes).</figcaption></figure>
+      <figure class="card fig"><a href="assets/FIG02_STATISTICAL_ROBUSTNESS_ARCHITECTURE.svg"><img src="assets/FIG02_STATISTICAL_ROBUSTNESS_ARCHITECTURE.png" alt="Method diagram: statistical robustness and validation framework" loading="lazy"></a><figcaption><b>Method figure 2.</b> Statistical robustness framework (method diagram; no effect sizes).</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="section" id="reproducibility">
+    <p class="eyebrow">Reproducibility</p>
+    <h2>Who can reproduce what</h2>
+    <figure class="diagram"><img src="assets/reproducibility-tiers.svg" alt="Reproducibility tiers: Tier 1 synthetic validation is public and runs in CI; Tiers 2 to 4 were executed on the author's workstation with private inputs; clinical adjudication and terminology licensing remain open." loading="lazy" width="1200" height="520"></figure>
+    <div class="grid2">
+      <div class="card">
+        <h3>Run the public checks</h3>
+<pre><code>git clone https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026.git
+cd RENAL_FAERS_2026
+python -m pip install -r environment/requirements-reproducibility.txt
+python reproduce.py env
+python reproduce.py synthetic      # expected: Ran 25 tests ... OK</code></pre>
+      </div>
+      <div class="card">
+        <h3>Full reproduction needs</h3>
+        <ul>
+          <li>the 35 public FDA AERS legacy quarterly archives;</li>
+          <li>private collision registers and a renal dictionary derived from licensed terminology;</li>
+          <li>frozen reference results for reconciliation;</li>
+          <li>R 4.6.1 with the captured <code>renv</code> lockfile.</li>
+        </ul>
+        <p><a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026/blob/main/DATA_AVAILABILITY.md">Data availability</a> · <a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026/blob/main/docs/SCIENTIFIC_REPRODUCIBILITY.md">Evidence and limits</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="quality">
+    <p class="eyebrow">Quality assurance</p>
+    <h2>Evidence before claims</h2>
+    <figure class="diagram"><img src="assets/quality-control.svg" alt="Quality-control framework: input validation, release integrity, declared-tolerance reconciliation, deterministic checkpointed runs, cross-platform CI and disclosure controls." loading="lazy" width="1200" height="430"></figure>
+    <div class="grid3">
+      <article class="card status ok"><h3>Verified</h3><p>Independent re-derivation of all statistics and publication tables; end-to-end re-execution from FDA archives; byte-identical outputs from a restored R environment; cross-platform CI.</p></article>
+      <article class="card status warn"><h3>Open</h3><p>Expert adjudication of endpoint terms is unsigned; terminology licence scope is on hold; the endpoint is lexical and not clinically validated.</p></article>
+      <article class="card status"><h3>Not recoverable</h3><p>Some original analysis and figure scripts were lost; their outputs were re-derived by independent code instead.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="documentation">
+    <p class="eyebrow">Documentation</p>
+    <h2>Read further</h2>
+    <ul class="links">
+      <li><a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026#quickstart">Quickstart</a><span>install, run, expected outputs, troubleshooting</span></li>
+      <li><a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026/blob/main/docs/SCIENTIFIC_REPRODUCIBILITY.md">Scientific reproducibility</a><span>tiers, evidence, determinism, environment restore</span></li>
+      <li><a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026/blob/main/docs/RENAL_ROBUST_PUBLIC_METHODS.md">Public methods</a><span>policies, endpoints, statistics</span></li>
+      <li><a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026/blob/main/docs/ORIGINAL_SCRIPT_REGISTER.md">Implementation register</a><span>original, reconstructed and new code</span></li>
+      <li><a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026/blob/main/DATA_AVAILABILITY.md">Data availability</a><span>public and restricted inputs</span></li>
+      <li><a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026/blob/main/docs/LIMITATIONS.md">Limitations</a><span>what the results do and do not show</span></li>
+    </ul>
+  </section>
+
+  <section class="section split" id="researcher">
+    <div>
+      <p class="eyebrow">Researcher</p>
+      <h2>Ahmed Alaqab</h2>
+      <p class="role">Clinical Data Scientist · AI &amp; Big Healthcare Data · Real-World Evidence · Precision Therapeutics</p>
+      <p>Research interests in large-scale pharmacovigilance, drug-safety analytics and reproducible clinical data science.</p>
+      <p><a href="https://github.com/ahmedalaqab33-source">GitHub profile</a></p>
+    </div>
+    <p class="card small">The profile describes the researcher. RENAL-FAERS itself uses descriptive disproportionality statistics and reproducibility engineering; it does not use machine learning or causal inference.</p>
+  </section>
+
+  <section class="section" id="citation">
+    <p class="eyebrow">Citation</p>
+    <h2>Cite the software</h2>
+<pre><code>Alaqab, A. RENAL-FAERS: reproducibility software for report-identity and
+deduplication policies in renal pharmacovigilance (version 0.2.0-dev).
+https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026</code></pre>
+    <p class="small">Metadata: <a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026/blob/main/CITATION.cff">CITATION.cff</a> (validated against CFF 1.2.0). No DOI or release has been issued. The MIT licence covers software only — not FDA data, MedDRA or RxNorm.</p>
+  </section>
+</main>
+
+<footer>
+  <span>RENAL-FAERS · research software and documentation</span>
+  <a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026">Repository</a>
+  <a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026/blob/main/docs/PUBLIC_DISCLOSURE_REVIEW.md">Disclosure boundaries</a>
+</footer>
+</body>
+</html>

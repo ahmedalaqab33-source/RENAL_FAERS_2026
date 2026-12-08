@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — flagship presentation, 2026-12-08
+
+- New visual system: redesigned banner and three original SVG diagrams (scientific architecture, reproducibility tiers, quality control) with accessible titles and descriptions.
+- README rewritten around the research question, verified highlights, tested quickstart with expected outputs and troubleshooting, repository map, QA and an integrity statement.
+- Research website redesigned (eight sections, light/dark, responsive, Open Graph metadata); links no longer escape the Pages root.
+- Accessible `<title>`/`<desc>` added to the two method-figure SVGs.
+- New `tests/test_documentation.py` (links, SVG accessibility, website assets, badges, local paths) run in CI.
+
+## Unreleased — scientific reproducibility, 2026-12-07
+
+- Adds independent reproduction code: P0–P5 policy counting from the legacy database (`g2_policy_counts.py`), stdlib statistics from 2×2 cells (`paired_statistics.py`) and a tolerance-declared reconciliation tool (`reconcile.py`).
+- Adds a checkpoint/resume runner recording input, code and output SHA-256, environment fingerprint, runtime and peak memory.
+- Adds `reproduce.py` entry point (synthetic, preflight, verify, upstream, end-to-end); private inputs come from a local config and are never committed.
+- Adds a hand-derived synthetic legacy-FAERS fixture and 15 Tier 1 tests; new `scientific-reproducibility.yml` workflow on Windows and Ubuntu.
+- Fixes PR #4 CI: regenerates `RELEASE_MANIFEST.csv` for the presentation files, and allows static site assets only under `docs/` (text assets still screened; PNG signature checked).
+- Documents local Tier 2–4 evidence, a recovered quantile definition, a row-order determinism finding in the original collision script, and what was not reproduced.
+
 ## Unreleased — portfolio publication candidate, 2026-11-10
 
 - Reuses draft PRs #1 and #2: project profile, strict aggregate publisher, regression coverage and exact-byte checkout policy.
@@ -23,3 +40,10 @@
 - `e42ce89`: synthetic Python/R count QC demonstration.
 
 Citation version 0.1.0 is retained. No new tag, DOI or formal release is asserted.
+
+## Unreleased - flagship repository publication upgrade, 2026-12-07
+
+- Adds a visual landing page, accessible SVG research banner, and static GitHub Pages-ready research site.
+- Adds validated architecture figure previews and vector exports with captions; no observed study Results are added.
+- Documents current method boundaries, unresolved scientific gates, public disclosure exclusions, and figure source limitations.
+- No analysis pipeline was rerun and no frozen research output was changed.

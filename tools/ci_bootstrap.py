@@ -29,9 +29,11 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output',required=True);parser.add_argument('--work-dir',required=True);parser.add_argument('--rscript',default='Rscript');args=parser.parse_args()
     work=Path(args.work_dir).resolve();out=Path(args.output).resolve()
     try:
-        if not work.is_dir() or work==ROOT or ROOT in work.parents or work in ROOT.parents or os.name=='nt' and ' ' in str(work):raise ValueError('Explicit external work root required; Windows R needs no spaces')
+        if not work.is_dir():raise ValueError('Work directory does not exist; create it first (e.g. mkdir ../atlas-work): '+str(work))
+        if work==ROOT or ROOT in work.parents or work in ROOT.parents:raise ValueError('Work directory must be outside the repository checkout: '+str(work))
+        if os.name=='nt' and ' ' in str(work):raise ValueError('On Windows the work directory path must not contain spaces (R limitation): '+str(work))
         if out.exists() or not out.parent.is_dir() or out==ROOT or ROOT in out.parents or out in ROOT.parents:raise ValueError('New external output required')
-        if not shutil.which(args.rscript):raise ValueError('Mandatory Rscript unavailable')
+        if not shutil.which(args.rscript):raise ValueError('Mandatory Rscript unavailable: put Rscript on PATH or pass its full path with --rscript')
         with tempfile.TemporaryDirectory(prefix='synthetic_ci_',dir=work) as tmp:
             component=Path(tmp)/'component with spaces';rwork=Path(tmp)/'r_work';rwork.mkdir();stage_component(ROOT,component)
             return subprocess.run([sys.executable,'-I',str(component/'tools/run_all.py'),'--output',str(out),'--work-dir',str(rwork),'--rscript',args.rscript],check=False).returncode

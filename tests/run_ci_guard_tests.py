@@ -12,7 +12,7 @@ class Guards(unittest.TestCase):
     def test_only_named_workflow_allowed(self):
         with tempfile.TemporaryDirectory() as t:
             p=Path(t)/'.github/workflows';p.mkdir(parents=True)
-            for name in ['synthetic-qc.yml','project-metrics-validation.yml']:
+            for name in ['synthetic-qc.yml','project-metrics-validation.yml','scientific-reproducibility.yml']:
                 (p/name).write_text('name: synthetic')
             self.assertFalse(q.scan(Path(t)))
     def test_checkout_metadata_excluded_without_git(self):

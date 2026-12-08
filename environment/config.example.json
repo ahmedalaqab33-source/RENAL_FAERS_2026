@@ -1,0 +1,14 @@
+{
+  "_comment": "Copy to a private location, fill in local paths. Never commit the filled-in copy.",
+  "output_dir": "PATH/TO/NEW_EMPTY_OUTPUT_DIR",
+  "rscript": "PATH/TO/R-4.6.1/bin/Rscript",
+  "reference_spec": "PATH/TO/PRIVATE/reference_spec.json",
+  "end_to_end_plan": "PATH/TO/PRIVATE/e2e_plan.json",
+  "inputs": {
+    "row_level_cells": {"path": "PATH/TO/ESM_4_row_level_paired_results.csv", "sha256": "", "required_for": ["verify"]},
+    "legacy_db": {"path": "PATH/TO/legacy_audit.duckdb", "required_for": ["upstream"]},
+    "renal_dictionary": {"path": "PATH/TO/renal_dictionary.csv", "sha256": "", "required_for": ["upstream"]},
+    "collisions_ref": {"path": "PATH/TO/collision_register_reference.csv", "sha256": "", "required_for": ["upstream"]},
+    "collisions_ext": {"path": "PATH/TO/collision_register_extended.csv", "sha256": "", "required_for": ["upstream"]}
+  }
+}

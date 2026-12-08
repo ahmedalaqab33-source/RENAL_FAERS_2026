@@ -1,11 +1,24 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using this metadata."
 type: software
-title: "Renal Safety Atlas: Synthetic Count QC Demonstration"
-version: "0.1.0"
+title: "RENAL-FAERS: reproducibility software for report-identity and deduplication policies in renal pharmacovigilance"
+version: "0.2.0-dev"
 authors:
   - family-names: "Alaqab"
     given-names: "Ahmed"
 repository-code: "https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026"
 license: MIT
-abstract: "Fixture-only Python and R count validation, numerical parity and reproducibility engineering demonstration. Not a validated FAERS pipeline or clinical prediction system."
+abstract: >-
+  Software for independently reproducing FAERS report-identity (P0-P5) policy analyses:
+  DuckDB re-implementation of policy units and 2x2 contingency cells, standard-library
+  reporting-odds-ratio statistics, tolerance-declared reconciliation against frozen results,
+  checkpointed execution and hand-derived synthetic validation fixtures. The public repository
+  runs on synthetic data only; reproduction of study results requires private inputs that are
+  not distributed. The MIT licence covers software only, not FDA, MedDRA or RxNorm material.
+  Not a clinical decision tool; no manuscript, DOI or release is asserted.
+keywords:
+  - pharmacovigilance
+  - FAERS
+  - deduplication
+  - disproportionality analysis
+  - reproducibility

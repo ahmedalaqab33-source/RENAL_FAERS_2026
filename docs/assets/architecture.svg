@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="t d">
+  <title id="t">RENAL-FAERS scientific architecture</title>
+  <desc id="d">Three-row workflow. Data engineering: 35 FDA AERS legacy quarterly archives (2004Q1 to 2012Q3), SHA-256 source integrity, ingestion of DEMO, DRUG and REAC files into DuckDB, and ISR–CASE collision inventory with rule-based dispositions. Analysis: identity policies P0 to P5 with P3 as reference, renal endpoint by exact term matching and Primary-Suspect drug labels, per-label two-by-two tables with reporting odds ratio and Wald interval, and paired comparison against P3. Assurance: sensitivity analyses, independent re-implementation with tolerance-declared reconciliation, and tables, figures and manifests. Original R stages use private inputs; independent Python code is public.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4A5560"/></marker>
+    <style>
+      .t{font:700 15px Inter,'Segoe UI',Helvetica,Arial,sans-serif;fill:#12283B}
+      .s{font:400 13px Inter,'Segoe UI',Helvetica,Arial,sans-serif;fill:#3D4A57}
+      .row{font:700 12px Inter,'Segoe UI',Helvetica,Arial,sans-serif;fill:#2A7F7A;letter-spacing:2px}
+      .orig{fill:#FFFFFF;stroke:#12283B;stroke-width:1.6}
+      .ind{fill:#EEF7F6;stroke:#2A7F7A;stroke-width:1.6}
+      .out{fill:#EEF3FA;stroke:#2F6FB0;stroke-width:1.6}
+      .ln{fill:none;stroke:#4A5560;stroke-width:1.6;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="1200" height="680" rx="16" fill="#F7F9FB"/>
+  <text x="30" y="44" style="font:700 22px Inter,'Segoe UI',Helvetica,Arial,sans-serif;fill:#12283B">Scientific architecture</text>
+  <text x="30" y="68" class="s">Implemented components only. Boxes are pipeline stages; no study results are shown.</text>
+
+  <text x="30" y="104" class="row">1 · DATA ENGINEERING</text>
+  <g>
+    <rect class="orig" x="30" y="114" width="255" height="100" rx="10"/>
+    <text x="46" y="140" class="t">FDA AERS legacy archives</text>
+    <text x="46" y="162" class="s">35 quarterly ASCII files</text>
+    <text x="46" y="180" class="s">2004Q1 – 2012Q3 (public)</text>
+    <rect class="orig" x="325" y="114" width="255" height="100" rx="10"/>
+    <text x="341" y="140" class="t">Source integrity</text>
+    <text x="341" y="162" class="s">SHA-256 per archive and</text>
+    <text x="341" y="180" class="s">per DEMO/DRUG/REAC member</text>
+    <rect class="orig" x="620" y="114" width="255" height="100" rx="10"/>
+    <text x="636" y="140" class="t">Ingestion</text>
+    <text x="636" y="162" class="s">DEMO · DRUG · REAC → DuckDB</text>
+    <text x="636" y="180" class="s">field-count and load QC</text>
+    <rect class="orig" x="915" y="114" width="255" height="100" rx="10"/>
+    <text x="931" y="140" class="t">Report identity</text>
+    <text x="931" y="162" class="s">ISR–CASE collision inventory</text>
+    <text x="931" y="180" class="s">rule-based technical dispositions</text>
+    <path class="ln" d="M285 164H321"/><path class="ln" d="M580 164H616"/><path class="ln" d="M875 164H911"/>
+  </g>
+  <path class="ln" d="M1042 214V246H268V286"/>
+
+  <text x="30" y="282" class="row">2 · ANALYSIS</text>
+  <g>
+    <rect class="orig" x="30" y="292" width="255" height="110" rx="10"/>
+    <text x="46" y="318" class="t">Identity policies P0–P5</text>
+    <text x="46" y="340" class="s">row-level, ISR replacement,</text>
+    <text x="46" y="358" class="s">CASE de-duplication, exclusion</text>
+    <text x="46" y="376" class="s">P3 = statistical reference</text>
+    <rect class="orig" x="325" y="292" width="255" height="110" rx="10"/>
+    <text x="341" y="318" class="t">Analytical units</text>
+    <text x="341" y="340" class="s">renal endpoint: exact term</text>
+    <text x="341" y="358" class="s">matching (lexical)</text>
+    <text x="341" y="376" class="s">Primary-Suspect drug label</text>
+    <rect class="orig" x="620" y="292" width="255" height="110" rx="10"/>
+    <text x="636" y="318" class="t">Disproportionality</text>
+    <text x="636" y="340" class="s">2×2 per label and policy</text>
+    <text x="636" y="358" class="s">ROR, Wald 95% CI</text>
+    <text x="636" y="376" class="s">signal: lower limit &gt; 1</text>
+    <rect class="orig" x="915" y="292" width="255" height="110" rx="10"/>
+    <text x="931" y="318" class="t">Paired comparison vs P3</text>
+    <text x="931" y="340" class="s">ROR ratios, signal transitions</text>
+    <text x="931" y="358" class="s">Spearman / Kendall concordance</text>
+    <text x="931" y="376" class="s">Bland–Altman agreement</text>
+    <path class="ln" d="M285 347H321"/><path class="ln" d="M580 347H616"/><path class="ln" d="M875 347H911"/>
+  </g>
+  <path class="ln" d="M1042 402V434H268V474"/>
+
+  <text x="30" y="470" class="row">3 · ASSURANCE AND OUTPUTS</text>
+  <g>
+    <rect class="orig" x="30" y="480" width="255" height="110" rx="10"/>
+    <text x="46" y="506" class="t">Sensitivity</text>
+    <text x="46" y="528" class="s">30- vs 35-quarter scopes</text>
+    <text x="46" y="546" class="s">minimum renal counts</text>
+    <text x="46" y="564" class="s">endpoint variants (post hoc)</text>
+    <rect class="ind" x="325" y="480" width="255" height="110" rx="10"/>
+    <text x="341" y="506" class="t">Independent reproduction</text>
+    <text x="341" y="528" class="s">DuckDB SQL + stdlib Python</text>
+    <text x="341" y="546" class="s">tolerances declared first</text>
+    <text x="341" y="564" class="s">checkpointed, deterministic</text>
+    <rect class="out" x="620" y="480" width="255" height="110" rx="10"/>
+    <text x="636" y="506" class="t">Scientific outputs</text>
+    <text x="636" y="528" class="s">tables, figures, reconciliation</text>
+    <text x="636" y="546" class="s">matrices, SHA-256 manifests</text>
+    <text x="636" y="564" class="s">(study results private)</text>
+    <path class="ln" d="M285 535H321"/><path class="ln" d="M580 535H616"/>
+  </g>
+  <g transform="translate(915 480)">
+    <text x="0" y="14" class="row">LEGEND</text>
+    <rect class="orig" x="0" y="26" width="26" height="18" rx="4"/><text x="38" y="40" class="s">original R pipeline (private inputs)</text>
+    <rect class="ind" x="0" y="54" width="26" height="18" rx="4"/><text x="38" y="68" class="s">independent code (public)</text>
+    <rect class="out" x="0" y="82" width="26" height="18" rx="4"/><text x="38" y="96" class="s">outputs and evidence</text>
+  </g>
+  <text x="30" y="640" class="s">Public synthetic tests exercise the independent implementation of stages 2–3 on a hand-derived fixture. MedDRA material, private registers and study results are not distributed.</text>
+</svg>
