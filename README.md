@@ -69,10 +69,12 @@ Details, evidence and limits: [docs/SCIENTIFIC_REPRODUCIBILITY.md](docs/SCIENTIF
 ```bash
 git clone https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026.git
 cd RENAL_FAERS_2026
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+python -m venv ../renal-faers-venv
+# Windows: ..\renal-faers-venv\Scripts\activate    macOS/Linux: source ../renal-faers-venv/bin/activate
 python -m pip install -r environment/requirements-reproducibility.txt
 ```
+
+Keep the virtual environment **outside** the checkout: the engineering-suite bootstrap verifies that the checkout contains only manifest-listed files and rejects anything else.
 
 | Step | Command | Expected output |
 |---|---|---|
@@ -92,6 +94,7 @@ python -B -I tools/ci_bootstrap.py --output ../atlas-check-output --work-dir ../
 |---|---|
 | `Work directory does not exist` | create it first (`mkdir ../atlas-work`); it must be outside the checkout |
 | `Mandatory Rscript unavailable` | pass the full path, e.g. `--rscript "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe"` or `--rscript /usr/local/bin/Rscript` |
+| `Unlisted checkout content outside top-level Git metadata` | something not in the release manifest is inside the checkout (for example a virtual environment); move it outside |
 | `output directory not empty` / `New external output required` | choose a new output directory; outputs are never overwritten |
 | `ERROR: --config is required` | Tiers 2–4 need a private config (template: `environment/config.example.json`) |
 | R packages for the original pipeline | `renv::restore(lockfile = "environment/renv.lock.json")`; on Windows without Rtools use the dated binary snapshot documented in [SCIENTIFIC_REPRODUCIBILITY.md](docs/SCIENTIFIC_REPRODUCIBILITY.md) |
