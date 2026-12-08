@@ -5,7 +5,7 @@ name: Scientific reproducibility (Tier 1)
   workflow_dispatch: {}
   pull_request: {}
   push:
-    branches: [main, codex/checkpoint-upgrade-20261208]
+    branches: [main]
 permissions:
   contents: read
 concurrency:

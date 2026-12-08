@@ -54,6 +54,36 @@ def hashes(paths):
     return result
 
 
+def stage_working_directory(stage, repo: Path) -> Path:
+    value = stage.get("cwd")
+    if value is None:
+        return repo.resolve()
+    path = Path(value)
+    return (path if path.is_absolute() else repo / path).resolve()
+
+
+def resolve_stage_paths(paths, stage_cwd: Path) -> list[Path]:
+    resolved = []
+    for value in paths:
+        path = Path(value)
+        resolved.append((path if path.is_absolute() else stage_cwd / path).resolve())
+    return resolved
+
+
+def resolved_hashes(paths: list[Path]) -> dict[str, str | None]:
+    return {str(path): sha256(path) if path.is_file() else None for path in paths}
+
+
+def output_signature(path: Path):
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+    if not path.is_file():
+        return None
+    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+
 def git_sha(repo: Path):
     try:
         return subprocess.check_output(
@@ -125,6 +155,11 @@ def run_command(argv, log_path: Path, env, cwd=None, timeout_s=None):
                 process.wait()
                 log.write("\nERROR: stage command timed out and was terminated.\n")
                 return 124, round(time.monotonic() - started, 2), None
+            except KeyboardInterrupt:
+                process.kill()
+                process.wait()
+                log.write("\nERROR: stage runner was interrupted; child command was terminated.\n")
+                raise
             peak = None
             if os.name == "nt":
                 peak = _peak_rss_windows(process._handle)
@@ -193,9 +228,36 @@ def load_checkpoint(path: Path, state_dir: Path, sid: str):
     return None
 
 
+def load_attempt(path: Path, state_dir: Path, sid: str):
+    if not path.exists():
+        return None, False
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        valid = (
+            isinstance(record, dict)
+            and record.get("schema_version") == CHECKPOINT_SCHEMA
+            and record.get("stage") == sid
+            and isinstance(record.get("status"), str)
+            and record.get("status") in {"RUNNING", "FAILED", "COMPLETED"}
+            and isinstance(record.get("stage_fingerprint"), str)
+            and SHA256.fullmatch(record["stage_fingerprint"])
+        )
+        if valid:
+            return record, False
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        pass
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    quarantine = state_dir / f"{sid}.attempt-corrupt.{stamp}.json"
+    os.replace(path, quarantine)
+    print(f"INVALID_ATTEMPT {sid}: quarantined as {quarantine.name}; prior checkpoint cannot resume")
+    return None, True
+
+
 def validate_plan(plan):
     if not isinstance(plan, dict) or not isinstance(plan.get("stages"), list) or not plan["stages"]:
         raise ValueError("plan must contain a non-empty stages list")
+    if plan.get("execution_mode", "serial") != "serial":
+        raise ValueError(f"unsupported execution_mode: {plan.get('execution_mode')!r}; only 'serial' is supported")
     seen = set()
     for stage in plan["stages"]:
         if not isinstance(stage, dict):
@@ -208,6 +270,8 @@ def validate_plan(plan):
             raise ValueError(f"stage {sid} command must be a non-empty argv list")
         if any(not isinstance(arg, str) for arg in stage["command"]):
             raise ValueError(f"stage {sid} command arguments must all be strings")
+        if stage.get("execution_mode", "serial") != "serial":
+            raise ValueError(f"stage {sid} has unsupported execution_mode: {stage.get('execution_mode')!r}")
         if not isinstance(stage.get("outputs"), list):
             raise ValueError(f"stage {sid} outputs must be a list")
         for key in ("inputs", "code", "outputs"):
@@ -315,10 +379,14 @@ def main(argv=None):
             continue
 
         checkpoint_path = state_dir / f"{sid}.checkpoint.json"
-        input_hashes = hashes(stage.get("inputs", []))
+        stage_cwd = stage_working_directory(stage, repo)
+        input_paths = resolve_stage_paths(stage.get("inputs", []), stage_cwd)
+        output_paths = resolve_stage_paths(stage["outputs"], stage_cwd)
         code_paths = list(stage.get("code", []))
         runner_path = str(Path(__file__).resolve())
-        code_hashes = hashes(code_paths + [runner_path])
+        code_paths = resolve_stage_paths(code_paths, stage_cwd)
+        input_hashes = resolved_hashes(input_paths)
+        code_hashes = resolved_hashes(code_paths + [Path(runner_path)])
         missing = [path for path, digest in {**input_hashes, **code_hashes}.items() if digest is None]
         if missing:
             record = {
@@ -348,11 +416,16 @@ def main(argv=None):
             tool_fp, runner_hash, dependency_state
         )
         previous = load_checkpoint(checkpoint_path, state_dir, sid)
-        expected_outputs = stage["outputs"]
+        attempt_path = state_dir / f"{sid}.attempt.json"
+        attempt, invalid_attempt = load_attempt(attempt_path, state_dir, sid)
+        prior_attempt_incomplete = invalid_attempt or bool(
+            attempt and attempt.get("status") in {"RUNNING", "FAILED"}
+        )
+        expected_output_keys = {str(path) for path in output_paths}
         outputs_match = bool(previous) and all(
             Path(path).is_file() and sha256(Path(path)) == digest
             for path, digest in previous["output_sha256"].items()
-        ) and set(previous["output_sha256"]) == set(expected_outputs)
+        ) and set(previous["output_sha256"]) == expected_output_keys
 
         if (
             previous and sid not in args.force
@@ -361,6 +434,7 @@ def main(argv=None):
             and previous.get("code_sha256") == code_hashes
             and previous.get("environment", {}).get("sha256") == environment["sha256"]
             and outputs_match
+            and not prior_attempt_incomplete
         ):
             print(f"RESUMED {sid}: verified checkpoint {previous['finished_utc']}")
             completed_state[sid] = {
@@ -375,15 +449,31 @@ def main(argv=None):
             return 2
 
         started = dt.datetime.now(dt.timezone.utc).isoformat()
+        attempt_record = {
+            "schema_version": CHECKPOINT_SCHEMA, "stage": sid, "status": "RUNNING",
+            "stage_fingerprint": fingerprint, "started_utc": started,
+        }
+        # This marker makes any previous completion ineligible if the process is
+        # interrupted or the rerun fails. The previous checkpoint remains intact.
+        atomic_json(attempt_path, attempt_record)
+        before_outputs = {str(path): output_signature(path) for path in output_paths}
         log_path = state_dir / f"{sid}.log"
         rc, seconds, peak = run_command(
             stage["command"], log_path, effective_env,
-            cwd=stage.get("cwd"), timeout_s=stage.get("timeout_s")
+            cwd=stage_cwd, timeout_s=stage.get("timeout_s")
         )
-        output_hashes = hashes(expected_outputs)
+        output_hashes = resolved_hashes(output_paths)
+        not_generated = [
+            path for path in output_paths
+            if output_hashes[str(path)] is None
+            or (before_outputs[str(path)] is not None
+                and output_signature(path) == before_outputs[str(path)])
+        ]
+        if rc == 0 and not_generated:
+            print(f"OUTPUT_NOT_GENERATED {sid}: {not_generated}")
         complete = rc == 0 and bool(output_hashes) and all(
             digest is not None for digest in output_hashes.values()
-        )
+        ) and not not_generated
         record = {
             "schema_version": CHECKPOINT_SCHEMA,
             "stage": sid,
@@ -400,10 +490,24 @@ def main(argv=None):
             "runtime_s": seconds,
             "peak_working_set_bytes": peak,
             "exit_code": rc,
+            "validation_error": "OUTPUT_NOT_GENERATED" if not_generated else None,
             "log": str(log_path),
         }
-        target = checkpoint_path if complete else state_dir / f"{sid}.failed.json"
-        atomic_json(target, record)
+        if complete:
+            atomic_json(checkpoint_path, record)
+            attempt_record.update({
+                "status": "COMPLETED", "finished_utc": record["finished_utc"],
+                "output_sha256": output_hashes, "exit_code": rc,
+            })
+            atomic_json(attempt_path, attempt_record)
+        else:
+            atomic_json(state_dir / f"{sid}.failed.json", record)
+            attempt_record.update({
+                "status": "FAILED", "finished_utc": record["finished_utc"],
+                "output_sha256": output_hashes, "exit_code": rc,
+                "validation_error": record["validation_error"],
+            })
+            atomic_json(attempt_path, attempt_record)
         print(f"{record['status']} {sid}: rc={rc} runtime={seconds}s peak={peak}")
         if not complete:
             return 1

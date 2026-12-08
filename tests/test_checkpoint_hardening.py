@@ -3,9 +3,12 @@ from __future__ import annotations
 
 import json
 import importlib.util
+import os
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -42,6 +45,7 @@ class CheckpointHardeningTests(unittest.TestCase):
                 "c=pathlib.Path(sys.argv[3]);"
                 "c.write_text(str(int(c.read_text())+1) if c.exists() else '1');"
                 "sys.argv[5]=='fail' and sys.exit(7);"
+                "sys.argv[5]=='noop' and sys.exit(0);"
                 "pathlib.Path(sys.argv[2]).write_text(os.environ['CHECKPOINT_TEST_VALUE']+'|'"
                 "+sys.argv[4]+'|'+p['analysis_config']['version'])")
         plan = {"repo": str(ROOT), "min_free_disk_gb": 0, "env": self.plan_env,
@@ -52,9 +56,9 @@ class CheckpointHardeningTests(unittest.TestCase):
                             "inputs": [str(self.input)], "code": [], "outputs": [str(self.output)]}]}
         self.plan_path.write_text(json.dumps(plan), encoding="utf-8")
 
-    def run_plan(self):
+    def run_plan(self, *extra):
         return subprocess.run([sys.executable, "-I", str(RUNNER), "--plan", str(self.plan_path),
-                               "--state-dir", str(self.state)], capture_output=True, text=True, timeout=20)
+                               "--state-dir", str(self.state), *extra], capture_output=True, text=True, timeout=20)
 
     def test_command_change_invalidates_checkpoint(self):
         first = self.run_plan()
@@ -113,6 +117,33 @@ class CheckpointHardeningTests(unittest.TestCase):
         self.assertEqual(resumed.returncode, 0, resumed.stderr)
         self.assertIn("RESUMED stage", resumed.stdout)
         self.assertEqual(self.counter.read_text(encoding="utf-8"), "1")
+
+    def test_zero_exit_without_generating_existing_output_is_rejected(self):
+        self.assertEqual(self.run_plan().returncode, 0)
+        old_output = self.output.read_bytes()
+        old_checkpoint = (self.state / "stage.checkpoint.json").read_bytes()
+        self.command_mode = "noop"
+        self.write_plan()
+        result = self.run_plan()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.output.read_bytes(), old_output)
+        self.assertEqual((self.state / "stage.checkpoint.json").read_bytes(), old_checkpoint)
+        self.assertIn("OUTPUT_NOT_GENERATED", result.stdout)
+
+    def test_failed_forced_rerun_makes_old_checkpoint_ineligible(self):
+        self.assertEqual(self.run_plan().returncode, 0)
+        old_output = self.output.read_bytes()
+        self.command_mode = "fail"
+        self.write_plan()
+        failed = self.run_plan("--force", "stage")
+        self.assertEqual(failed.returncode, 1)
+        self.assertEqual(self.output.read_bytes(), old_output)
+        self.command_mode = "ok"
+        self.write_plan()
+        resumed = self.run_plan()
+        self.assertNotIn("RESUMED stage", resumed.stdout)
+        self.assertIn("COMPLETED stage", resumed.stdout)
+        self.assertEqual(self.counter.read_text(encoding="utf-8"), "3")
 
     def test_changed_input_invalidates_checkpoint(self):
         self.assertEqual(self.run_plan().returncode, 0)
@@ -187,27 +218,119 @@ class CheckpointHardeningTests(unittest.TestCase):
         self.assertEqual(downstream_count.read_text(encoding="utf-8"), "2")
 
     def test_resume_matches_uninterrupted_output(self):
-        self.assertEqual(self.run_plan().returncode, 0)
-        resumed_output = self.output.read_bytes()
-        fresh_tmp = self.tmp / "fresh"
-        fresh_tmp.mkdir()
-        fresh_input = fresh_tmp / "input.txt"
-        fresh_output = fresh_tmp / "output.txt"
-        fresh_counter = fresh_tmp / "execution_count.txt"
-        fresh_input.write_text("fixed input", encoding="utf-8")
-        original_input, original_output, original_counter, original_plan = (
-            self.input, self.output, self.counter, self.plan_path
-        )
-        try:
-            self.input, self.output, self.counter = fresh_input, fresh_output, fresh_counter
-            self.plan_path = fresh_tmp / "plan.json"
-            self.write_plan()
-            self.assertEqual(self.run_plan().returncode, 0)
-            self.assertEqual(resumed_output, fresh_output.read_bytes())
-        finally:
-            self.input, self.output, self.counter, self.plan_path = (
-                original_input, original_output, original_counter, original_plan
+        def workflow(root, interrupt_second=False):
+            root.mkdir(parents=True, exist_ok=True)
+            source = root / "source.txt"
+            source.write_text("fixed", encoding="utf-8")
+            out1, out2, out3 = (root / f"stage{i}.txt" for i in range(1, 4))
+            counts = [root / f"count{i}.txt" for i in range(1, 4)]
+            started = root / "stage2.started"
+            cancel_child = root / "stage2.cancel"
+            child_stopped = root / "stage2.child_stopped"
+            stage1 = ("import pathlib,sys;p=pathlib.Path(sys.argv[2]);"
+                      "p.write_text(str(int(p.read_text())+1) if p.exists() else '1');"
+                      "pathlib.Path(sys.argv[1]).write_text('alpha')")
+            stage2_normal = ("import pathlib,sys;p=pathlib.Path(sys.argv[2]);"
+                             "p.write_text(str(int(p.read_text())+1) if p.exists() else '1');"
+                             "pathlib.Path(sys.argv[1]).write_text(pathlib.Path(sys.argv[3]).read_text()+'|beta')")
+            stage2_interrupt = (
+                "import pathlib,sys,time;"
+                "p=pathlib.Path(sys.argv[2]);p.write_text(str(int(p.read_text())+1) if p.exists() else '1');"
+                "pathlib.Path(sys.argv[4]).write_text('ready');cancel=pathlib.Path(sys.argv[5]);"
+                "exec('while not cancel.exists(): time.sleep(.05)');"
+                "pathlib.Path(sys.argv[6]).write_text('stopped')"
             )
+            stage3 = ("import pathlib,sys;p=pathlib.Path(sys.argv[2]);"
+                      "p.write_text(str(int(p.read_text())+1) if p.exists() else '1');"
+                      "pathlib.Path(sys.argv[1]).write_text(pathlib.Path(sys.argv[3]).read_text()+'|gamma')")
+            plan = {"repo": str(ROOT), "min_free_disk_gb": 0, "stages": [
+                {"id": "one", "command": [sys.executable, "-c", stage1, str(out1), str(counts[0])],
+                 "inputs": [str(source)], "code": [], "outputs": [str(out1)]},
+                {"id": "two", "command": [sys.executable, "-c",
+                 stage2_interrupt if interrupt_second else stage2_normal,
+                 str(out2), str(counts[1]), str(out1), str(started), str(cancel_child), str(child_stopped)],
+                 "inputs": [str(out1)], "code": [], "outputs": [str(out2)], "depends_on": ["one"]},
+                {"id": "three", "command": [sys.executable, "-c", stage3, str(out3), str(counts[2]), str(out2)],
+                 "inputs": [str(out2)], "code": [], "outputs": [str(out3)], "depends_on": ["two"]},
+            ]}
+            plan_path = root / "plan.json"
+            plan_path.write_text(json.dumps(plan), encoding="utf-8")
+            state_dir = root / "state"
+            command = [sys.executable, "-I", str(RUNNER), "--plan", str(plan_path), "--state-dir", str(state_dir)]
+            return plan, plan_path, state_dir, command, (out1, out2, out3), counts, started, cancel_child, child_stopped
+
+        resumed = workflow(self.tmp / "interrupted", interrupt_second=True)
+        creationflags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+        process = subprocess.Popen(
+            resumed[3], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=creationflags, start_new_session=(os.name != "nt"),
+        )
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline and not resumed[6].exists() and process.poll() is None:
+            time.sleep(0.05)
+        self.assertTrue(resumed[6].exists(), "stage two did not reach the interruption point")
+        if os.name == "nt":
+            process.terminate()
+        else:
+            os.killpg(process.pid, signal.SIGTERM)
+        process.wait(timeout=10)
+        if os.name == "nt":
+            resumed[7].write_text("cancel", encoding="utf-8")
+            child_deadline = time.monotonic() + 5
+            while time.monotonic() < child_deadline and not resumed[8].exists():
+                time.sleep(0.05)
+            self.assertTrue(resumed[8].exists(), "stage child did not exit after runner interruption")
+        self.assertTrue((resumed[2] / "one.checkpoint.json").is_file())
+        self.assertEqual(json.loads((resumed[2] / "two.attempt.json").read_text())["status"], "RUNNING")
+
+        resumed[0]["stages"][1]["command"][2] = (
+            "import pathlib,sys;p=pathlib.Path(sys.argv[2]);"
+            "p.write_text(str(int(p.read_text())+1) if p.exists() else '1');"
+            "pathlib.Path(sys.argv[1]).write_text(pathlib.Path(sys.argv[3]).read_text()+'|beta')"
+        )
+        resumed[1].write_text(json.dumps(resumed[0]), encoding="utf-8")
+        result = subprocess.run(resumed[3], capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("RESUMED one", result.stdout)
+        self.assertEqual(resumed[5][0].read_text(), "1", "valid completed stage reran unnecessarily")
+
+        fresh = workflow(self.tmp / "uninterrupted")
+        clean = subprocess.run(fresh[3], capture_output=True, text=True, timeout=20)
+        self.assertEqual(clean.returncode, 0, clean.stderr)
+        self.assertEqual([p.read_bytes() for p in resumed[4]], [p.read_bytes() for p in fresh[4]])
+        self.assertEqual(resumed[5][2].read_text(), "1")
+
+    def test_relative_paths_resolve_from_declared_stage_cwd(self):
+        cwd = self.tmp / "separate_workdir"
+        (cwd / "inputs").mkdir(parents=True)
+        (cwd / "outputs").mkdir()
+        (cwd / "inputs" / "input.txt").write_text("relative-input", encoding="utf-8")
+        code = "import pathlib,sys;pathlib.Path(sys.argv[2]).write_text(pathlib.Path(sys.argv[1]).read_text()+'|ok')"
+        plan = {"repo": str(self.tmp), "min_free_disk_gb": 0, "stages": [{
+            "id": "relative", "cwd": "separate_workdir", "command": [sys.executable, "-c", code,
+            "inputs/input.txt", "outputs/result.txt"], "inputs": ["inputs/input.txt"],
+            "code": [], "outputs": ["outputs/result.txt"]}]}
+        self.plan_path.write_text(json.dumps(plan), encoding="utf-8")
+        first = self.run_plan()
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual((cwd / "outputs" / "result.txt").read_text(), "relative-input|ok")
+        second = self.run_plan()
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertIn("RESUMED relative", second.stdout)
+
+    def test_unsupported_execution_mode_fails_explicitly(self):
+        plan = json.loads(self.plan_path.read_text(encoding="utf-8"))
+        plan["execution_mode"] = "parallel"
+        self.plan_path.write_text(json.dumps(plan), encoding="utf-8")
+        result = self.run_plan()
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unsupported execution_mode", result.stderr)
+        plan.pop("execution_mode")
+        plan["stages"][0]["execution_mode"] = "parallel"
+        self.plan_path.write_text(json.dumps(plan), encoding="utf-8")
+        stage_result = self.run_plan()
+        self.assertEqual(stage_result.returncode, 2)
+        self.assertIn("unsupported execution_mode", stage_result.stderr)
 
     def test_atomic_checkpoint_write_keeps_previous_file_if_publish_fails(self):
         checkpoint = self.state / "stage.checkpoint.json"
