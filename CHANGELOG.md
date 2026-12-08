@@ -1,12 +1,22 @@
 # Changelog
 
-## Unreleased — mobile visual QA, 2026-12-08
+## 0.2.0 — 2026-12-08 (first stable release)
+
+First versioned release of the RENAL-FAERS research software. Public content is software, synthetic data and documentation; study data, licensed terminology and unpublished results are not included.
+
+- Independent reproduction tooling (P0–P5 policy counting, ROR statistics, tolerance-declared reconciliation), single entry point `reproduce.py`, hand-derived synthetic fixtures.
+- Hardened checkpoint/resume runner (schema 2): command, configuration, environment, runner and upstream fingerprints; atomic state publication; quarantine of corrupt or incompatible metadata; 17 dedicated tests (PR #6).
+- Input validation, 25 scientific, 17 checkpoint and 7 documentation tests on Windows and Ubuntu; captured R lockfile with tested isolated restore.
+- Professional README, research website, original SVG diagrams with mobile variants, citation metadata (CFF 1.2.0) and Zenodo metadata.
+- Detailed entries follow.
+
+## 0.2.0 detail — mobile visual QA, 2026-12-08
 
 - Live audit found diagram body text rendering at ~3.6 px on 375 px phones. Added narrow-screen vertical variants of the banner and three diagrams (same content), served via `<picture>` at <=640 px on the website and README (~12 px text).
 - 1280x640 social-preview image (GitHub's recommended size) used for Open Graph, with width, height and alt metadata.
 - Documentation tests: responsive picture sources must exist; social-preview dimensions are checked.
 
-## Unreleased — flagship presentation, 2026-12-08
+## 0.2.0 detail — flagship presentation, 2026-12-08
 
 - New visual system: redesigned banner and three original SVG diagrams (scientific architecture, reproducibility tiers, quality control) with accessible titles and descriptions.
 - README rewritten around the research question, verified highlights, tested quickstart with expected outputs and troubleshooting, repository map, QA and an integrity statement.
@@ -14,7 +24,7 @@
 - Accessible `<title>`/`<desc>` added to the two method-figure SVGs.
 - New `tests/test_documentation.py` (links, SVG accessibility, website assets, badges, local paths) run in CI.
 
-## Unreleased — scientific reproducibility, 2026-12-07
+## 0.2.0 detail — scientific reproducibility, 2026-12-07
 
 - Adds independent reproduction code: P0–P5 policy counting from the legacy database (`g2_policy_counts.py`), stdlib statistics from 2×2 cells (`paired_statistics.py`) and a tolerance-declared reconciliation tool (`reconcile.py`).
 - Adds a checkpoint/resume runner recording input, code and output SHA-256, environment fingerprint, runtime and peak memory.

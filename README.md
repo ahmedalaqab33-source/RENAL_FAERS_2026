@@ -146,6 +146,6 @@ GitHub: [@ahmedalaqab33-source](https://github.com/ahmedalaqab33-source)
 
 ## Citation
 
-Cite the software using [CITATION.cff](CITATION.cff) (GitHub: *Cite this repository*). No DOI or release has been issued. The MIT licence applies to the software only — not to FDA data, MedDRA, RxNorm or other third-party material.
+Cite the software using [CITATION.cff](CITATION.cff) (GitHub: *Cite this repository*). Current release: [v0.2.0](https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026/releases/tag/v0.2.0). No DOI has been issued yet; Zenodo metadata is prepared in `.zenodo.json`. The MIT licence applies to the software only — not to FDA data, MedDRA, RxNorm or other third-party material.
 
 <sub>[Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Architecture notes](docs/ARCHITECTURE.md) · [Engineering at scale](docs/ENGINEERING_AT_SCALE.md)</sub>

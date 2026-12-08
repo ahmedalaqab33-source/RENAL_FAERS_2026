@@ -1,0 +1,35 @@
+{
+  "title": "RENAL-FAERS: reproducibility software for report-identity and deduplication policies in renal pharmacovigilance",
+  "upload_type": "software",
+  "version": "0.2.0",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Alaqab, Ahmed"
+    }
+  ],
+  "description": "Research software for independently reproducing FAERS report-identity (P0–P5) policy analyses in renal pharmacovigilance: DuckDB re-implementation of policy units and 2x2 contingency cells, standard-library reporting-odds-ratio statistics, tolerance-declared reconciliation, a hardened checkpoint/resume runner and hand-derived synthetic validation fixtures. The archive contains software, synthetic data and documentation only; no FAERS records, licensed terminology (MedDRA) or unpublished study results. The MIT licence covers the software only.",
+  "keywords": [
+    "clinical data science",
+    "pharmacovigilance",
+    "FAERS",
+    "drug safety",
+    "real-world evidence",
+    "pharmacoepidemiology",
+    "reproducible research",
+    "research software",
+    "scientific computing",
+    "data engineering",
+    "DuckDB",
+    "R",
+    "Python"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "notes": "No DOI has been issued before this deposit. Reproduction of study results requires private inputs that are not distributed."
+}
