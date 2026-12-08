@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 674" role="img" aria-labelledby="t d">
+<title id="t">Scientific quality control</title>
+<desc id="d">Six quality controls: input validation, release integrity, declared-tolerance reconciliation, deterministic checkpointed runs, cross-platform CI and disclosure controls.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4A5560"/></marker></defs>
+<rect width="380" height="674" rx="14" fill="#F7F9FB"/>
+<text x="16" y="34" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="21" font-weight="700" fill="#12283B">Scientific quality control</text>
+<text x="16" y="56" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#3D4A57">Every check fails loudly; none is</text>
+<text x="16" y="74" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#3D4A57">relaxed to obtain a pass.</text>
+<rect x="16" y="100" width="348" height="80" rx="10" fill="#FFFFFF" stroke="#C9D3DD" stroke-width="1.6"/>
+<text x="30" y="125" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#12283B">1 · Input validation</text>
+<text x="30" y="147" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">non-negative integer counts only;</text>
+<text x="30" y="166" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">duplicates and partial cells rejected</text>
+<rect x="16" y="192" width="348" height="80" rx="10" fill="#FFFFFF" stroke="#C9D3DD" stroke-width="1.6"/>
+<text x="30" y="217" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#12283B">2 · Release integrity</text>
+<text x="30" y="239" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">exact-byte SHA-256 manifest;</text>
+<text x="30" y="258" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">allow-listed types; content screen</text>
+<rect x="16" y="284" width="348" height="80" rx="10" fill="#FFFFFF" stroke="#C9D3DD" stroke-width="1.6"/>
+<text x="30" y="309" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#12283B">3 · Declared tolerances</text>
+<text x="30" y="331" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">integers exact; floats within 1e-9;</text>
+<text x="30" y="350" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">failed first passes kept as evidence</text>
+<rect x="16" y="376" width="348" height="80" rx="10" fill="#FFFFFF" stroke="#C9D3DD" stroke-width="1.6"/>
+<text x="30" y="401" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#12283B">4 · Deterministic runs</text>
+<text x="30" y="423" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">byte-identical repeats; checkpoints</text>
+<text x="30" y="442" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">with hashes, runtime, peak memory</text>
+<rect x="16" y="468" width="348" height="80" rx="10" fill="#FFFFFF" stroke="#C9D3DD" stroke-width="1.6"/>
+<text x="30" y="493" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#12283B">5 · Cross-platform CI</text>
+<text x="30" y="515" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">Windows and Ubuntu on every PR;</text>
+<text x="30" y="534" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">citation schema validation</text>
+<rect x="16" y="560" width="348" height="80" rx="10" fill="#FFFFFF" stroke="#C9D3DD" stroke-width="1.6"/>
+<text x="30" y="585" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" font-weight="700" fill="#12283B">6 · Disclosure controls</text>
+<text x="30" y="607" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">licensed terminology and unpublished</text>
+<text x="30" y="626" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" font-weight="400" fill="#3D4A57">results stay private</text>
+</svg>

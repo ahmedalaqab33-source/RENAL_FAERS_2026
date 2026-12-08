@@ -92,6 +92,25 @@ class DocumentationTests(unittest.TestCase):
         for f in markdown_files():
             self.assertIsNone(re.search(r"(?i)\b[A-Z]:[\\/](Users|RENAL|R_Temp)", f.read_text(encoding="utf-8")), f.name)
 
+    def test_responsive_picture_sources_exist(self):
+        """Every <source srcset> used for narrow screens must point to an existing asset."""
+        html = (DOCS / "index.html").read_text(encoding="utf-8")
+        site = re.findall(r'<source[^>]*srcset="([^"]+)"', html)
+        self.assertGreaterEqual(len(site), 4)
+        for src in site:
+            self.assertTrue((DOCS / src).is_file(), f"website source missing: {src}")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        raw = re.findall(r'<source[^>]*srcset="https://raw\.githubusercontent\.com/ahmedalaqab33-source/RENAL_FAERS_2026/main/([^"]+)"', readme)
+        self.assertGreaterEqual(len(raw), 4)
+        for rel in raw:
+            self.assertTrue((ROOT / rel).is_file(), f"README source missing: {rel}")
+
+    def test_social_preview_dimensions(self):
+        b = (DOCS / "assets" / "social-preview.png").read_bytes()
+        self.assertEqual(b[:8], bytes.fromhex("89504e470d0a1a0a"))
+        w, h = int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big")
+        self.assertEqual((w, h), (1280, 640))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
