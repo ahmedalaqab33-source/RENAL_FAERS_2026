@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='566.93pt' height='538.58pt' viewBox='0 0 566.93 538.58'>
+<title>Computational data architecture (method diagram)</title>
+<desc>FIGURE 1 | Computational architecture of renal pharmacovigilance. Historical FAERS-derived data were organized into a principal comparative methodological component and a separate longitudinal reporting component. Six alternative report identity-resolution policies were evaluated within two nested quarterly scopes. P3 was used as the operational comparator rather than a validated gold standard. The two renal-event definitions were maintained separately because their equivalence had not been established.</desc>
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="t d">
+  <title id="t">RENAL-FAERS reproducibility tiers: public versus restricted</title>
+  <desc id="d">Four reproducibility tiers. Tier 1 synthetic software validation is public and runs in continuous integration on Windows and Ubuntu. Tier 2 independent numerical reproduction, Tier 3 publication tables and figures, and Tier 4 end-to-end reproduction from FDA archives were executed on the author's workstation and need private inputs: collision registers, a licensed-terminology-derived renal dictionary and frozen reference results. Clinical adjudication and terminology licence scope remain open.</desc>
+  <defs><style>
+    .h{font:700 22px Inter,'Segoe UI',Helvetica,Arial,sans-serif;fill:#12283B}
+    .t{font:700 16px Inter,'Segoe UI',Helvetica,Arial,sans-serif;fill:#12283B}
+    .s{font:400 13px Inter,'Segoe UI',Helvetica,Arial,sans-serif;fill:#3D4A57}
+    .k{font:700 12px Inter,'Segoe UI',Helvetica,Arial,sans-serif;letter-spacing:1.5px}
+  </style></defs>
+  <rect width="1200" height="520" rx="16" fill="#F7F9FB"/>
+  <text x="30" y="44" class="h">Reproducibility tiers</text>
+  <text x="30" y="68" class="s">Who can run what. A lower tier is never presented as a higher one.</text>
+  <rect x="30" y="92" width="270" height="34" rx="8" fill="#E3F1EF"/><text x="46" y="114" class="k" fill="#1E6B66">PUBLIC — ANYONE</text>
+  <rect x="320" y="92" width="850" height="34" rx="8" fill="#EEF1F5"/><text x="336" y="114" class="k" fill="#4A5560">RESTRICTED — AUTHOR WORKSTATION, PRIVATE INPUTS</text>
+
+  <g>
+    <rect x="30" y="140" width="270" height="230" rx="12" fill="#FFFFFF" stroke="#2A7F7A" stroke-width="2"/>
+    <text x="48" y="172" class="t">Tier 1 · Synthetic</text>
+    <text x="48" y="198" class="s">P0–P5 policies, 2×2 cells,</text>
+    <text x="48" y="216" class="s">ROR/CI, zero cells, ranks,</text>
+    <text x="48" y="234" class="s">Bland–Altman, regression,</text>
+    <text x="48" y="252" class="s">checkpoints, input validation</text>
+    <text x="48" y="280" class="s">hand-derived fixture</text>
+    <rect x="48" y="320" width="150" height="30" rx="15" fill="#2E7D4F"/><text x="66" y="340" class="k" fill="#FFFFFF">CI · WIN + LINUX</text>
+  </g>
+  <g>
+    <rect x="320" y="140" width="270" height="230" rx="12" fill="#FFFFFF" stroke="#12283B" stroke-width="1.6"/>
+    <text x="338" y="172" class="t">Tier 2 · Numerical</text>
+    <text x="338" y="198" class="s">all downstream statistics</text>
+    <text x="338" y="216" class="s">re-derived from 2×2 counts</text>
+    <text x="338" y="234" class="s">by independent code;</text>
+    <text x="338" y="252" class="s">tolerances declared first</text>
+    <rect x="338" y="320" width="170" height="30" rx="15" fill="#2F6FB0"/><text x="354" y="340" class="k" fill="#FFFFFF">EXECUTED LOCALLY</text>
+  </g>
+  <g>
+    <rect x="610" y="140" width="270" height="230" rx="12" fill="#FFFFFF" stroke="#12283B" stroke-width="1.6"/>
+    <text x="628" y="172" class="t">Tier 3 · Publication outputs</text>
+    <text x="628" y="198" class="s">tables numerically reproduced;</text>
+    <text x="628" y="216" class="s">figures independently</text>
+    <text x="628" y="234" class="s">reconstructed (visual, not</text>
+    <text x="628" y="252" class="s">byte-identical to originals)</text>
+    <rect x="628" y="320" width="170" height="30" rx="15" fill="#2F6FB0"/><text x="644" y="340" class="k" fill="#FFFFFF">EXECUTED LOCALLY</text>
+  </g>
+  <g>
+    <rect x="900" y="140" width="270" height="230" rx="12" fill="#FFFFFF" stroke="#12283B" stroke-width="1.6"/>
+    <text x="918" y="172" class="t">Tier 4 · End-to-end</text>
+    <text x="918" y="198" class="s">35 FDA archives → original</text>
+    <text x="918" y="216" class="s">ingestion and policy scripts</text>
+    <text x="918" y="234" class="s">→ independent statistics;</text>
+    <text x="918" y="252" class="s">restored R environment</text>
+    <rect x="918" y="320" width="170" height="30" rx="15" fill="#2F6FB0"/><text x="934" y="340" class="k" fill="#FFFFFF">EXECUTED LOCALLY</text>
+  </g>
+  <rect x="30" y="394" width="1140" height="100" rx="12" fill="#FFF8EC" stroke="#B7791F" stroke-width="1.4"/>
+  <text x="50" y="424" class="k" fill="#8A5A12">OPEN — NOT RESOLVED BY SOFTWARE</text>
+  <text x="50" y="450" class="s">Private inputs (collision registers, renal dictionary, frozen references) are not distributed · clinical adjudication of endpoint terms is unsigned</text>
+  <text x="50" y="472" class="s">terminology licence scope is on hold · some original scripts are unrecoverable · the endpoint is lexical and not clinically validated</text>
+</svg>

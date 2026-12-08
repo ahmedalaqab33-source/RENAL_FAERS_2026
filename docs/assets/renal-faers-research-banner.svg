@@ -1,12 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 360" role="img" aria-labelledby="title desc">
-<title id="title">RENAL-FAERS research banner</title><desc id="desc">Computational pharmacovigilance and reproducible research documentation.</desc>
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102A43"/><stop offset="1" stop-color="#173F5F"/></linearGradient><linearGradient id="ln"><stop stop-color="#00A5D5"/><stop offset="1" stop-color="#008F83"/></linearGradient></defs>
-<rect width="1440" height="360" rx="26" fill="url(#bg)"/><path d="M850 0h590v360h-445c-55-78-22-121 20-165 50-55 15-132-165-195z" fill="#1F5777" opacity=".6"/>
-<g fill="none" stroke="url(#ln)" stroke-width="3"><path d="M970 72h110l65 65h145M970 72l45 115h145l85 62h85M1080 72v65h65v50h145l55 50M1015 187l-38 82h145l63-82"/></g>
-<g fill="#D9F3F1" stroke="#52C7C0" stroke-width="3"><circle cx="970" cy="72" r="10"/><circle cx="1080" cy="72" r="10"/><circle cx="1145" cy="137" r="10"/><circle cx="1290" cy="137" r="10"/><circle cx="1015" cy="187" r="10"/><circle cx="1290" cy="249" r="10"/><circle cx="977" cy="269" r="10"/><circle cx="1122" cy="269" r="10"/></g>
-<rect x="72" y="62" width="8" height="218" rx="4" fill="#00A5D5"/>
-<text x="112" y="124" fill="#fff" font-family="Arial,sans-serif" font-size="28" font-weight="700" letter-spacing="4">RENAL-FAERS</text>
-<text x="112" y="190" fill="#fff" font-family="Arial,sans-serif" font-size="42" font-weight="700">Computational Pharmacovigilance</text>
-<text x="112" y="244" fill="#BFE9E6" font-family="Arial,sans-serif" font-size="24">Reproducible methods. Transparent evidence. Careful interpretation.</text>
-<text x="112" y="292" fill="#9CB3C5" font-family="Arial,sans-serif" font-size="15" letter-spacing="2">PUBLIC SOFTWARE | SYNTHETIC VALIDATION | RESEARCH DOCUMENTATION</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">RENAL-FAERS</title>
+  <desc id="d">RENAL-FAERS: reproducible computational pharmacovigilance for renal drug safety using FDA spontaneous-report data. Abstract banner showing several report versions resolving into one case; no study data are encoded.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0E2133"/><stop offset="1" stop-color="#16344D"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="320" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="320" rx="18" fill="url(#grid)"/>
+  <g transform="translate(880 64)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="0" y="0" width="150" height="96" rx="10" stroke="#6FA8DC" stroke-opacity="0.35" stroke-width="2"/>
+    <rect x="22" y="22" width="150" height="96" rx="10" stroke="#6FA8DC" stroke-opacity="0.6" stroke-width="2"/>
+    <rect x="44" y="44" width="150" height="96" rx="10" stroke="#8FD3C8" stroke-width="2.5"/>
+    <path d="M70 80h96M70 100h70M70 120h84" stroke="#8FD3C8" stroke-opacity="0.75" stroke-width="3"/>
+    <path d="M194 92c46 0 56 60 102 60" stroke="#8FD3C8" stroke-width="2.5"/>
+    <circle cx="322" cy="152" r="26" stroke="#FFFFFF" stroke-width="2.5"/>
+    <path d="M310 152l8 8 16-17" stroke="#8FD3C8" stroke-width="3"/>
+  </g>
+  <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="64" y="96" fill="#8FD3C8" font-size="17" font-weight="600" letter-spacing="3">COMPUTATIONAL PHARMACOVIGILANCE · CLINICAL DATA SCIENCE</text>
+    <text x="64" y="168" fill="#FFFFFF" font-size="64" font-weight="700" letter-spacing="1">RENAL-FAERS</text>
+    <text x="64" y="214" fill="#D6E2EC" font-size="24">Reproducible renal drug-safety analytics on FDA spontaneous reports</text>
+    <text x="64" y="262" fill="#9FB3C6" font-size="17">Report identity · Deduplication policies · Disproportionality · Independent reproduction</text>
+  </g>
 </svg>

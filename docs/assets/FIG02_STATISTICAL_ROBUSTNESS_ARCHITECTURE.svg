@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='566.93pt' height='538.58pt' viewBox='0 0 566.93 538.58'>
+<title>Statistical robustness architecture (method diagram)</title>
+<desc>FIGURE 2 | Statistical robustness and validation architecture. Policy-specific analytical inputs were evaluated through disproportionality estimation, denominator comparisons, signal-classification transitions, rank concordance, quantitative agreement and exploratory sensitivity analyses. Numerical validation procedures assessed internal consistency and traceability rather than clinical validity or causality. The radial network represents the analytical framework and does not encode observed effect sizes.</desc>
 <g class='svglite'>
 <defs>
   <style type='text/css'><![CDATA[

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — flagship presentation, 2026-12-08
+
+- New visual system: redesigned banner and three original SVG diagrams (scientific architecture, reproducibility tiers, quality control) with accessible titles and descriptions.
+- README rewritten around the research question, verified highlights, tested quickstart with expected outputs and troubleshooting, repository map, QA and an integrity statement.
+- Research website redesigned (eight sections, light/dark, responsive, Open Graph metadata); links no longer escape the Pages root.
+- Accessible `<title>`/`<desc>` added to the two method-figure SVGs.
+- New `tests/test_documentation.py` (links, SVG accessibility, website assets, badges, local paths) run in CI.
+
 ## Unreleased — scientific reproducibility, 2026-12-07
 
 - Adds independent reproduction code: P0–P5 policy counting from the legacy database (`g2_policy_counts.py`), stdlib statistics from 2×2 cells (`paired_statistics.py`) and a tolerance-declared reconciliation tool (`reconcile.py`).

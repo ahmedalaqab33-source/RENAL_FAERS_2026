@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" role="img" aria-labelledby="t d">
+  <title id="t">RENAL-FAERS scientific quality-control framework</title>
+  <desc id="d">Six quality controls: input validation that rejects non-integer, negative, duplicate or partial counts; byte-exact release manifest and content screen; tolerance-declared reconciliation with exact integers and 1e-9 floating-point tolerance; deterministic, checkpointed execution with SHA-256 provenance; cross-platform continuous integration on Windows and Ubuntu; and disclosure controls that keep licensed terminology and unpublished results out of the public repository.</desc>
+  <defs><style>
+    .h{font:700 22px Inter,'Segoe UI',Helvetica,Arial,sans-serif;fill:#12283B}
+    .t{font:700 15px Inter,'Segoe UI',Helvetica,Arial,sans-serif;fill:#12283B}
+    .s{font:400 13px Inter,'Segoe UI',Helvetica,Arial,sans-serif;fill:#3D4A57}
+    .n{font:700 13px Inter,'Segoe UI',Helvetica,Arial,sans-serif;fill:#FFFFFF}
+    .c{fill:#FFFFFF;stroke:#C9D3DD;stroke-width:1.2}
+  </style></defs>
+  <rect width="1200" height="430" rx="16" fill="#F7F9FB"/>
+  <text x="30" y="44" class="h">Scientific quality control</text>
+  <text x="30" y="68" class="s">Every check fails loudly; none is relaxed to obtain a pass.</text>
+  <g>
+    <rect class="c" x="30" y="92" width="365" height="140" rx="12"/><circle cx="62" cy="124" r="15" fill="#2A7F7A"/><text x="57" y="129" class="n">1</text>
+    <text x="90" y="129" class="t">Input validation</text>
+    <text x="50" y="160" class="s">counts must be non-negative integers;</text>
+    <text x="50" y="178" class="s">duplicates, partial 2×2 cells, unknown</text>
+    <text x="50" y="196" class="s">policies and missing tables are rejected</text>
+    <rect class="c" x="417" y="92" width="365" height="140" rx="12"/><circle cx="449" cy="124" r="15" fill="#2A7F7A"/><text x="444" y="129" class="n">2</text>
+    <text x="477" y="129" class="t">Release integrity</text>
+    <text x="437" y="160" class="s">exact-byte SHA-256 manifest of every file;</text>
+    <text x="437" y="178" class="s">allow-listed file types; screen for</text>
+    <text x="437" y="196" class="s">personal paths and credential patterns</text>
+    <rect class="c" x="805" y="92" width="365" height="140" rx="12"/><circle cx="837" cy="124" r="15" fill="#2A7F7A"/><text x="832" y="129" class="n">3</text>
+    <text x="865" y="129" class="t">Declared-tolerance reconciliation</text>
+    <text x="825" y="160" class="s">integers and classes exact; floats within</text>
+    <text x="825" y="178" class="s">1e-9 absolute or relative; failed first</text>
+    <text x="825" y="196" class="s">passes are kept as evidence</text>
+  </g>
+  <g>
+    <rect class="c" x="30" y="252" width="365" height="140" rx="12"/><circle cx="62" cy="284" r="15" fill="#2F6FB0"/><text x="57" y="289" class="n">4</text>
+    <text x="90" y="289" class="t">Deterministic, checkpointed runs</text>
+    <text x="50" y="320" class="s">repeat runs byte-identical; checkpoints</text>
+    <text x="50" y="338" class="s">record input/code/output hashes, runtime,</text>
+    <text x="50" y="356" class="s">peak memory and environment</text>
+    <rect class="c" x="417" y="252" width="365" height="140" rx="12"/><circle cx="449" cy="284" r="15" fill="#2F6FB0"/><text x="444" y="289" class="n">5</text>
+    <text x="477" y="289" class="t">Cross-platform CI</text>
+    <text x="437" y="320" class="s">Windows and Ubuntu on every pull request;</text>
+    <text x="437" y="338" class="s">synthetic suites, fail-closed entry point,</text>
+    <text x="437" y="356" class="s">citation metadata schema validation</text>
+    <rect class="c" x="805" y="252" width="365" height="140" rx="12"/><circle cx="837" cy="284" r="15" fill="#2F6FB0"/><text x="832" y="289" class="n">6</text>
+    <text x="865" y="289" class="t">Disclosure controls</text>
+    <text x="825" y="320" class="s">licensed terminology, record-level data</text>
+    <text x="825" y="338" class="s">and unpublished results stay private;</text>
+    <text x="825" y="356" class="s">changed files screened before each push</text>
+  </g>
+</svg>
