@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 250" role="img" aria-labelledby="t d">
+<title id="t">RENAL-FAERS</title>
+<desc id="d">RENAL-FAERS: reproducible renal drug-safety analytics on FDA spontaneous reports (narrow-screen banner; no data encoded).</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4A5560"/></marker></defs>
+<rect width="380" height="250" rx="14" fill="#0E2133"/>
+<text x="22" y="52" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#8FD3C8" letter-spacing="2">COMPUTATIONAL PHARMACOVIGILANCE</text>
+<text x="22" y="72" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#8FD3C8" letter-spacing="2">CLINICAL DATA SCIENCE</text>
+<text x="22" y="128" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="46" font-weight="700" fill="#FFFFFF" letter-spacing="1">RENAL-FAERS</text>
+<text x="22" y="168" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="18" font-weight="400" fill="#D6E2EC">Reproducible renal drug-safety</text>
+<text x="22" y="192" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="18" font-weight="400" fill="#D6E2EC">analytics on FDA spontaneous reports</text>
+<text x="22" y="224" font-family="Inter,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#9FB3C6">Report identity · De-duplication · ROR</text>
+</svg>

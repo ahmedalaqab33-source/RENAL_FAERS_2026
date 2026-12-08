@@ -12,6 +12,9 @@
   <meta property="og:description" content="Report identity, de-duplication policies and disproportionality in FAERS — with independent reproduction and cross-platform validation.">
   <meta property="og:url" content="https://ahmedalaqab33-source.github.io/RENAL_FAERS_2026/">
   <meta property="og:image" content="https://ahmedalaqab33-source.github.io/RENAL_FAERS_2026/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="RENAL-FAERS — reproducible renal drug-safety analytics on FDA spontaneous reports">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -34,7 +37,7 @@
 
 <main id="main">
   <section class="hero" id="home">
-    <img class="banner" src="assets/renal-faers-research-banner.svg" alt="RENAL-FAERS — reproducible renal drug-safety analytics on FDA spontaneous reports" width="1280" height="320">
+    <picture><source media="(max-width: 640px)" srcset="assets/renal-faers-research-banner-mobile.svg"><img class="banner" src="assets/renal-faers-research-banner.svg" alt="RENAL-FAERS — reproducible renal drug-safety analytics on FDA spontaneous reports" width="1280" height="320"></picture>
     <div class="hero-text">
       <p class="lead">How much do report-identity and de-duplication choices change renal drug-safety signals in FAERS — and can every number be reproduced independently?</p>
       <p>RENAL-FAERS applies six explicit report-identity policies to the FDA legacy adverse-event files (2004–2012), compares reporting odds ratios label by label, and re-implements the analysis in independent, tested code.</p>
@@ -67,7 +70,7 @@
   <section class="section" id="architecture">
     <p class="eyebrow">Architecture</p>
     <h2>From FDA archives to verified outputs</h2>
-    <figure class="diagram"><img src="assets/architecture.svg" alt="Scientific architecture: FDA legacy archives, SHA-256 source integrity, ingestion into DuckDB, report-identity collision inventory, identity policies P0–P5, analytical units, per-label disproportionality, paired comparison against P3, sensitivity analyses, independent reproduction and outputs." loading="lazy" width="1200" height="680"></figure>
+    <figure class="diagram"><picture><source media="(max-width: 640px)" srcset="assets/architecture-mobile.svg"><img src="assets/architecture.svg" alt="Scientific architecture: FDA legacy archives, SHA-256 source integrity, ingestion into DuckDB, report-identity collision inventory, identity policies P0–P5, analytical units, per-label disproportionality, paired comparison against P3, sensitivity analyses, independent reproduction and outputs." loading="lazy" width="1200" height="680"></picture></figure>
     <div class="grid2">
       <figure class="card fig"><a href="assets/FIG01_COMPUTATIONAL_DATA_ARCHITECTURE.svg"><img src="assets/FIG01_COMPUTATIONAL_DATA_ARCHITECTURE.png" alt="Method diagram: computational data architecture separating the comparative analysis from annual reporting context" loading="lazy"></a><figcaption><b>Method figure 1.</b> Computational data architecture (method diagram; no effect sizes).</figcaption></figure>
       <figure class="card fig"><a href="assets/FIG02_STATISTICAL_ROBUSTNESS_ARCHITECTURE.svg"><img src="assets/FIG02_STATISTICAL_ROBUSTNESS_ARCHITECTURE.png" alt="Method diagram: statistical robustness and validation framework" loading="lazy"></a><figcaption><b>Method figure 2.</b> Statistical robustness framework (method diagram; no effect sizes).</figcaption></figure>
@@ -77,7 +80,7 @@
   <section class="section" id="reproducibility">
     <p class="eyebrow">Reproducibility</p>
     <h2>Who can reproduce what</h2>
-    <figure class="diagram"><img src="assets/reproducibility-tiers.svg" alt="Reproducibility tiers: Tier 1 synthetic validation is public and runs in CI; Tiers 2 to 4 were executed on the author's workstation with private inputs; clinical adjudication and terminology licensing remain open." loading="lazy" width="1200" height="520"></figure>
+    <figure class="diagram"><picture><source media="(max-width: 640px)" srcset="assets/reproducibility-tiers-mobile.svg"><img src="assets/reproducibility-tiers.svg" alt="Reproducibility tiers: Tier 1 synthetic validation is public and runs in CI; Tiers 2 to 4 were executed on the author's workstation with private inputs; clinical adjudication and terminology licensing remain open." loading="lazy" width="1200" height="520"></picture></figure>
     <div class="grid2">
       <div class="card">
         <h3>Run the public checks</h3>
@@ -103,7 +106,7 @@ python reproduce.py synthetic      # expected: Ran 25 tests ... OK</code></pre>
   <section class="section" id="quality">
     <p class="eyebrow">Quality assurance</p>
     <h2>Evidence before claims</h2>
-    <figure class="diagram"><img src="assets/quality-control.svg" alt="Quality-control framework: input validation, release integrity, declared-tolerance reconciliation, deterministic checkpointed runs, cross-platform CI and disclosure controls." loading="lazy" width="1200" height="430"></figure>
+    <figure class="diagram"><picture><source media="(max-width: 640px)" srcset="assets/quality-control-mobile.svg"><img src="assets/quality-control.svg" alt="Quality-control framework: input validation, release integrity, declared-tolerance reconciliation, deterministic checkpointed runs, cross-platform CI and disclosure controls." loading="lazy" width="1200" height="430"></picture></figure>
     <div class="grid3">
       <article class="card status ok"><h3>Verified</h3><p>Independent re-derivation of all statistics and publication tables; end-to-end re-execution from FDA archives; byte-identical outputs from a restored R environment; cross-platform CI.</p></article>
       <article class="card status warn"><h3>Open</h3><p>Expert adjudication of endpoint terms is unsigned; terminology licence scope is on hold; the endpoint is lexical and not clinically validated.</p></article>

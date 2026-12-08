@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/renal-faers-research-banner.svg" alt="RENAL-FAERS — reproducible renal drug-safety analytics on FDA spontaneous reports" width="100%">
+  <picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/ahmedalaqab33-source/RENAL_FAERS_2026/main/docs/assets/renal-faers-research-banner-mobile.svg"><img src="docs/assets/renal-faers-research-banner.svg" alt="RENAL-FAERS — reproducible renal drug-safety analytics on FDA spontaneous reports" width="100%"></picture>
 </p>
 
 <p align="center">
@@ -47,11 +47,11 @@ All items below were executed and checked; study values are deliberately not sho
 
 ## Scientific architecture
 
-<p align="center"><img src="docs/assets/architecture.svg" alt="Scientific architecture: FDA legacy archives, SHA-256 source integrity, ingestion into DuckDB, report-identity collision inventory, identity policies P0–P5, analytical units with a lexical renal endpoint and Primary-Suspect drug labels, per-label 2×2 disproportionality, paired comparison against P3, sensitivity analyses, independent reproduction and outputs." width="100%"></p>
+<p align="center"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/ahmedalaqab33-source/RENAL_FAERS_2026/main/docs/assets/architecture-mobile.svg"><img src="docs/assets/architecture.svg" alt="Scientific architecture: FDA legacy archives, SHA-256 source integrity, ingestion into DuckDB, report-identity collision inventory, identity policies P0–P5, analytical units with a lexical renal endpoint and Primary-Suspect drug labels, per-label 2×2 disproportionality, paired comparison against P3, sensitivity analyses, independent reproduction and outputs." width="100%"></picture></p>
 
 ## Reproducibility framework
 
-<p align="center"><img src="docs/assets/reproducibility-tiers.svg" alt="Reproducibility tiers: Tier 1 synthetic validation is public and runs in CI; Tiers 2 to 4 were executed on the author's workstation and need private inputs; clinical adjudication and terminology licensing remain open." width="100%"></p>
+<p align="center"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/ahmedalaqab33-source/RENAL_FAERS_2026/main/docs/assets/reproducibility-tiers-mobile.svg"><img src="docs/assets/reproducibility-tiers.svg" alt="Reproducibility tiers: Tier 1 synthetic validation is public and runs in CI; Tiers 2 to 4 were executed on the author's workstation and need private inputs; clinical adjudication and terminology licensing remain open." width="100%"></picture></p>
 
 | Tier | What it demonstrates | Who can run it |
 |---|---|---|
@@ -118,7 +118,7 @@ python -B -I tools/ci_bootstrap.py --output ../atlas-check-output --work-dir ../
 
 ## Scientific quality assurance
 
-<p align="center"><img src="docs/assets/quality-control.svg" alt="Quality-control framework: input validation, release integrity, declared-tolerance reconciliation, deterministic checkpointed runs, cross-platform CI and disclosure controls." width="100%"></p>
+<p align="center"><picture><source media="(max-width: 640px)" srcset="https://raw.githubusercontent.com/ahmedalaqab33-source/RENAL_FAERS_2026/main/docs/assets/quality-control-mobile.svg"><img src="docs/assets/quality-control.svg" alt="Quality-control framework: input validation, release integrity, declared-tolerance reconciliation, deterministic checkpointed runs, cross-platform CI and disclosure controls." width="100%"></picture></p>
 
 - **Input validation:** non-integer, negative, duplicate or partially missing counts and malformed sources are rejected with explicit errors — never silently coerced.
 - **Regression testing:** reconciliation fails on any count change, numerical drift beyond 1e-9, missing value or duplicate key.

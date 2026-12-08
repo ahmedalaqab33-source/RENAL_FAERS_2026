@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — mobile visual QA, 2026-12-08
+
+- Live audit found diagram body text rendering at ~3.6 px on 375 px phones. Added narrow-screen vertical variants of the banner and three diagrams (same content), served via `<picture>` at <=640 px on the website and README (~12 px text).
+- 1280x640 social-preview image (GitHub's recommended size) used for Open Graph, with width, height and alt metadata.
+- Documentation tests: responsive picture sources must exist; social-preview dimensions are checked.
+
 ## Unreleased — flagship presentation, 2026-12-08
 
 - New visual system: redesigned banner and three original SVG diagrams (scientific architecture, reproducibility tiers, quality control) with accessible titles and descriptions.
