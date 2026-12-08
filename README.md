@@ -41,9 +41,12 @@ The existing local integrity record covers 22 calendar years (2004-2025), 66 fro
 
 ## Run the synthetic validation
 
-Requirements: Python 3.12+ and base R 4.6.1; no package installation is needed.
+Requirements: Python 3.12+ and base R 4.6.1; no package installation is needed. Run from the repository root. The work directory must exist, be outside the checkout and (on Windows) contain no spaces; the output directory must not exist yet.
 
+    mkdir ../atlas-work
     python -B -I tools/ci_bootstrap.py --output ../atlas-check-output --work-dir ../atlas-work --rscript Rscript
+
+If `Rscript` is not on your PATH, pass its full path instead, for example `--rscript "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe"` (Windows) or `--rscript /usr/local/bin/Rscript`.
 
 An exit code of 0 indicates scoped synthetic suites passed. It does not validate clinical endpoint definitions, identity adjudication, the private source-to-MASTER pipeline, or drug-event interpretation. See [reproducibility](docs/REPRODUCIBILITY.md).
 
