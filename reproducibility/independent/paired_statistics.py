@@ -36,14 +36,39 @@ Z = 1.96
 def read_cells(path: Path) -> list[dict]:
     text = path.read_text(encoding="utf-8-sig")
     lines = [ln for ln in text.splitlines() if not ln.startswith("#")]
-    rows = []
-    for r in csv.DictReader(io.StringIO("\n".join(lines))):
+    reader = csv.DictReader(io.StringIO("\n".join(lines)))
+    required = {"scope", "DRUGNAME", "policy_short", "a", "b", "c", "d"}
+    missing = required - set(reader.fieldnames or [])
+    if missing:
+        raise ValueError(f"{path}: missing required columns {sorted(missing)}")
+    rows, seen = [], set()
+    for line_no, r in enumerate(reader, start=2):
+        key = (r["scope"], r["DRUGNAME"], r["policy_short"])
+        if key in seen:
+            raise ValueError(f"{path}: duplicate row for {key} (data line {line_no})")
+        seen.add(key)
+        if r["policy_short"] not in POLICIES:
+            raise ValueError(f"{path}: unknown policy {r['policy_short']!r} (data line {line_no})")
         cells = {}
         for k in "abcd":
             v = (r.get(k) or "").strip()
-            cells[k] = None if v in ("", "NA") else int(round(float(v)))
+            if v in ("", "NA"):
+                cells[k] = None
+                continue
+            try:
+                x = float(v)
+            except ValueError:
+                raise ValueError(f"{path}: cell {k}={v!r} is not numeric (data line {line_no})") from None
+            # Counts must be exact non-negative integers; never round silently.
+            if not math.isfinite(x) or x < 0 or x != int(x):
+                raise ValueError(f"{path}: cell {k}={v!r} is not a non-negative integer count (data line {line_no})")
+            cells[k] = int(x)
+        if (None in cells.values()) and any(v is not None for v in cells.values()):
+            raise ValueError(f"{path}: partially missing 2x2 cells for {key} (data line {line_no})")
         rows.append({"scope": r["scope"], "DRUGNAME": r["DRUGNAME"],
                      "policy_short": r["policy_short"], **cells})
+    if not rows:
+        raise ValueError(f"{path}: no data rows")
     return rows
 
 

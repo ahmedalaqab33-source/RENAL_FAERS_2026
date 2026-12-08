@@ -69,8 +69,31 @@ failure; the log-scale definition then agreed to 7×10⁻¹⁵. Frozen values we
   the alternative policy and P3.
 * `environment/renv.lock.json` was captured with `renv::snapshot(type = "explicit")` from the R 4.6.1
   library in which the original g2_01–g2_03 scripts were re-executed; restore with
-  `renv::restore(lockfile = "environment/renv.lock.json")`. Restoring it into a clean
-  library has **not** been tested. `duckdb` and `digest` in that library were built under R 4.6.2.
+  `renv::restore(lockfile = "environment/renv.lock.json")`. `duckdb` and `digest` in that library
+  were built under R 4.6.2.
+
+## Update 2026-12-08: isolated environment restoration (tested)
+
+The lockfile was restored into a new, empty library with an isolated renv cache
+(`R_LIBS_USER` and `R_LIBS_SITE` disabled). All six locked packages installed at the exact locked
+versions. With only that library on the path, the original `g2_03_sensitivity.R` was re-executed
+on a fresh copy of its inputs and its three outputs were **byte-identical** to the frozen results.
+
+On Windows without Rtools the first attempt failed: CRAN offered only a source build of
+duckdb 2.0.0, which needs a compiler, and renv rolled the whole transaction back. The tested route
+uses a dated Posit Package Manager snapshot that serves binaries of the same versions:
+
+```r
+options(renv.config.repos.override = "https://packagemanager.posit.co/cran/2026-11-20")
+renv::restore(lockfile = "environment/renv.lock.json", library = "<new empty library>", prompt = FALSE)
+```
+
+Binary build stamps of restored packages can differ from the original installation (for example
+duckdb 2.0.0 built under R 4.6.0 rather than 4.6.2); outputs were nevertheless byte-identical.
+No container image is provided. The historical Olson/sessionInfo failure remains unexplained.
+
+`python reproduce.py env` prints a provenance record (Python, DuckDB, platform, commit, locked R
+package versions, manifest hash) to attach to any reproduction report.
 * Endpoint terminology was checked privately against the licensed MedDRA release (results are
   not published; licence-scope review pending). Synthetic fixtures use neutral tokens only.
 

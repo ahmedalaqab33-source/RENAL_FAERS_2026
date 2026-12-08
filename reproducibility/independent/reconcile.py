@@ -70,9 +70,21 @@ def run(spec: list[dict]):
         def rkey(r):
             return tuple(r[key_map.get(k, k)] for k in c["keys"])
 
-        rec_idx = {rkey(r): r for r in rec_rows}
+        rec_idx = {}
+        dup = 0
+        for r in rec_rows:
+            k = rkey(r)
+            dup += k in rec_idx
+            rec_idx[k] = r
+        exp_keys = [ekey(r) for r in exp_rows]
+        dup += len(exp_keys) - len(set(exp_keys))
         n_pass = n_fail = 0
         missing = 0
+        if dup:  # duplicate keys make the comparison ambiguous: never let one row silently win
+            n_fail += dup
+            detail.append({"check": c["id"], "key": "<duplicates>", "column": "<row>", "expected": "unique keys",
+                           "recomputed": f"{dup} duplicate key(s)", "abs_diff": "", "rel_diff": "",
+                           "tolerance": "exact", "status": "FAIL"})
         for er in exp_rows:
             k = ekey(er)
             rr = rec_idx.get(k)

@@ -121,9 +121,37 @@ def run_scope(con, scope_name: str, periods: list[str], supported: set[str]):
                          "reported_drugs": len(chosen)}
 
 
-def read_csv(path):
-    with open(path, newline="", encoding="utf-8-sig") as h:
-        return list(csv.DictReader(h))
+class InputError(SystemExit):
+    """Raised for invalid or missing inputs; exits with code 2 and a readable message."""
+
+    def __init__(self, msg):
+        import sys
+        print(f"INPUT_ERROR: {msg}", file=sys.stderr)  # SystemExit(int) would otherwise print nothing
+        super().__init__(2)
+
+
+def read_csv(path, required=()):
+    p = Path(path)
+    if not p.is_file():
+        raise InputError(f"file not found: {p}")
+    with open(p, newline="", encoding="utf-8-sig") as h:
+        reader = csv.DictReader(h)
+        missing = set(required) - set(reader.fieldnames or [])
+        if missing:
+            raise InputError(f"{p.name}: missing required columns {sorted(missing)}")
+        return list(reader)
+
+
+def check_source(con):
+    need = {"demo": {"period", "ISR", "CASE", "FDA_DT"}, "drug": {"period", "ISR", "ROLE_COD", "DRUGNAME"},
+            "reac": {"period", "ISR", "PT"}}
+    for table, cols in need.items():
+        got = {r[0] for r in con.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_catalog='src' AND table_name=?", [table]).fetchall()}
+        if not got:
+            raise InputError(f"source database has no table '{table}'")
+        if cols - got:
+            raise InputError(f"source table '{table}' missing columns {sorted(cols - got)}")
 
 
 def write_csv(path: Path, rows):
@@ -145,19 +173,26 @@ def main(argv=None):
     ap.add_argument("--threads", type=int, default=4)
     a = ap.parse_args(argv)
     t0 = time.time()
+    if not Path(a.source_db).is_file():
+        raise InputError(f"source database not found: {a.source_db}")
+    dictionary = read_csv(a.dictionary, ("pt_key", "analysis_scope"))
+    ref = read_csv(a.collisions_ref, ("ISR", "technical_disposition"))
+    ext = read_csv(a.collisions_ext, ("ISR", "technical_disposition"))
+    if not any(r["analysis_scope"] == "primary_core" for r in dictionary):
+        raise InputError("dictionary has no primary_core terms; the renal endpoint would be empty")
     a.out.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(a.scratch_db)
     con.execute(f"SET memory_limit='{a.memory_limit}'")
     con.execute(f"SET threads={a.threads}")
     con.execute(f"SET temp_directory='{Path(a.scratch_db).parent.as_posix()}/spill'")
     con.execute(f"ATTACH '{Path(a.source_db).as_posix()}' AS src (READ_ONLY)")
-    renal = sorted({r["pt_key"].upper() for r in read_csv(a.dictionary) if r["analysis_scope"] == "primary_core"})
+    check_source(con)
+    renal = sorted({r["pt_key"].upper() for r in dictionary if r["analysis_scope"] == "primary_core"})
     con.execute("CREATE OR REPLACE TEMP TABLE rpt(PT VARCHAR)")
     con.executemany("INSERT INTO rpt VALUES (?)", [(t,) for t in renal])
     con.execute("CREATE OR REPLACE TEMP TABLE ps AS SELECT DISTINCT period, ISR, DRUGNAME FROM src.drug WHERE ROLE_COD='PS' AND DRUGNAME <> ''")
     con.execute("CREATE OR REPLACE TEMP TABLE reac1 AS SELECT DISTINCT period, ISR, PT FROM src.reac")
     periods = [r[0] for r in con.execute("SELECT DISTINCT period FROM src.demo ORDER BY period").fetchall()]
-    ref, ext = read_csv(a.collisions_ref), read_csv(a.collisions_ext)
     sup_ref = {r["ISR"] for r in ref if r["technical_disposition"] == "SUPPORTED_SAME_CASE"}
     sup_ext = sup_ref | {r["ISR"] for r in ext if r["technical_disposition"] == "SUPPORTED_SAME_CASE"}
     c30, r30, m30 = run_scope(con, "REFERENCE_30_PERIODS", [p for p in periods if p not in MISSING_REF], sup_ref)

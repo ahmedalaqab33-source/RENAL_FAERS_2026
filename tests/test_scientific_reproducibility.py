@@ -194,6 +194,118 @@ class CheckpointTests(unittest.TestCase):
             self.assertEqual(r.returncode, 2)
             self.assertIn("BLOCKED", r.stdout)
 
+    def test_failed_stage_keeps_previous_completed_checkpoint(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            src, out = tmp / "in.txt", tmp / "out.txt"
+            src.write_text("v1")
+            ok = "import shutil,sys;shutil.copy(sys.argv[1],sys.argv[2])"
+            plan = {"min_free_disk_gb": 0, "stages": [{"id": "s", "command": [sys.executable, "-c", ok, str(src), str(out)],
+                                                       "inputs": [str(src)], "outputs": [str(out)]}]}
+            (tmp / "plan.json").write_text(json.dumps(plan))
+            run = lambda: subprocess.run([sys.executable, "-I", str(ROOT / "reproducibility/pipeline/checkpoint.py"),
+                                          "--plan", str(tmp / "plan.json"), "--state-dir", str(tmp / "state")], capture_output=True, text=True)
+            self.assertEqual(run().returncode, 0)
+            good = (tmp / "state" / "s.checkpoint.json").read_text()
+            plan["stages"][0]["command"] = [sys.executable, "-c", "raise SystemExit(3)"]
+            (tmp / "plan.json").write_text(json.dumps(plan))
+            src.write_text("v2")  # force re-execution
+            r = run()
+            self.assertEqual(r.returncode, 1)
+            self.assertEqual((tmp / "state" / "s.checkpoint.json").read_text(), good)
+            self.assertTrue((tmp / "state" / "s.failed.json").exists())
+
+
+class InputValidationTests(unittest.TestCase):
+    """Invalid inputs must fail loudly, never be coerced."""
+
+    HEAD = "scope,DRUGNAME,policy_short,a,b,c,d\n"
+
+    def _cells(self, body):
+        d = Path(tempfile.mkdtemp(prefix="renal_cells_"))
+        p = d / "cells.csv"
+        p.write_text(self.HEAD + body)
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        return p
+
+    def test_rejects_non_integer_negative_and_text_counts(self):
+        for bad in ("S,X,P0,1.5,1,1,1\n", "S,X,P0,-1,1,1,1\n", "S,X,P0,x,1,1,1\n", "S,X,P0,inf,1,1,1\n"):
+            with self.assertRaises(ValueError, msg=bad):
+                ps.read_cells(self._cells(bad))
+
+    def test_rejects_duplicates_partial_cells_unknown_policy(self):
+        for bad in ("S,X,P0,1,1,1,1\nS,X,P0,1,1,1,1\n", "S,X,P0,1,,1,1\n", "S,X,P9,1,1,1,1\n"):
+            with self.assertRaises(ValueError, msg=bad):
+                ps.read_cells(self._cells(bad))
+
+    def test_rejects_missing_columns_and_empty_input(self):
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        (d / "m.csv").write_text("scope,DRUGNAME,a,b,c,d\nS,X,1,1,1,1\n")
+        with self.assertRaises(ValueError):
+            ps.read_cells(d / "m.csv")
+        with self.assertRaises(ValueError):
+            ps.read_cells(self._cells(""))
+
+    def test_accepts_integer_valued_floats_and_absent_rows(self):
+        rows = ps.read_cells(self._cells("S,X,P0,6.0,104.0,1,2\nS,X,P5,,,,\n"))
+        self.assertEqual((rows[0]["a"], rows[0]["b"]), (6, 104))
+        self.assertIsNone(rows[1]["a"])
+
+    def test_reconcile_flags_duplicate_keys(self):
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            spec = RegressionContractTests._spec(None, tmp, [{"k": "1", "n": "5", "v": "0.5"}],
+                                                 [{"k": "1", "n": "5", "v": "0.5"}, {"k": "1", "n": "5", "v": "0.5"}])
+            self.assertEqual(rc.run(spec)[0][0]["status"], "FAIL")
+
+    def test_statistics_output_is_byte_deterministic(self):
+        cells = self._cells("".join(f"S,D{i},{p},{3 + i},{20 + i},{30 + i},{400 + i}\n" for i in range(6) for p in ps.POLICIES))
+        outs = []
+        for _ in range(2):
+            d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+            subprocess.run([sys.executable, "-I", str(IND / "paired_statistics.py"), "--cells", str(cells), "--out", str(d)],
+                           check=True, capture_output=True)
+            outs.append({p.name: p.read_bytes() for p in sorted(d.iterdir())})
+        self.assertEqual(outs[0], outs[1])
+
+
+class PolicyInputValidationTests(unittest.TestCase):
+    def _run(self, **override):
+        tmp = Path(tempfile.mkdtemp(prefix="renal_val_")); self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        db = tmp / "fixture.duckdb"
+        build_fixture_db(db)
+        args = {"--source-db": str(db), "--dictionary": str(FIX / "dictionary.csv"), "--collisions-ref": str(FIX / "collisions_ref.csv"),
+                "--collisions-ext": str(FIX / "collisions_ext.csv"), "--scratch-db": str(tmp / "s.duckdb"), "--out": str(tmp / "out")}
+        for k, v in override.items():
+            args[k] = v(tmp) if callable(v) else v
+        cmd = [sys.executable, "-I", str(IND / "g2_policy_counts.py")] + [x for kv in args.items() for x in kv] + ["--threads", "1"]
+        return subprocess.run(cmd, capture_output=True, text=True)
+
+    def test_missing_dictionary_column(self):
+        def bad(tmp):
+            p = tmp / "dict.csv"; p.write_text("term,scope\nx,primary_core\n"); return str(p)
+        r = self._run(**{"--dictionary": bad})
+        self.assertEqual(r.returncode, 2); self.assertIn("missing required columns", r.stderr)
+
+    def test_empty_endpoint_rejected(self):
+        def bad(tmp):
+            p = tmp / "dict.csv"; p.write_text("pt_key,analysis_scope\nx,secondary\n"); return str(p)
+        r = self._run(**{"--dictionary": bad})
+        self.assertEqual(r.returncode, 2); self.assertIn("no primary_core", r.stderr)
+
+    def test_missing_source_file_and_table(self):
+        r = self._run(**{"--source-db": lambda tmp: str(tmp / "absent.duckdb")})
+        self.assertEqual(r.returncode, 2); self.assertIn("not found", r.stderr)
+
+        def no_reac(tmp):
+            import duckdb
+            p = tmp / "noreac.duckdb"; con = duckdb.connect(str(p))
+            con.execute(f"CREATE TABLE demo AS SELECT * FROM read_csv('{(FIX / 'demo.csv').as_posix()}', all_varchar=true)")
+            con.execute(f"CREATE TABLE drug AS SELECT * FROM read_csv('{(FIX / 'drug.csv').as_posix()}', all_varchar=true)")
+            con.close(); return str(p)
+        r = self._run(**{"--source-db": no_reac})
+        self.assertEqual(r.returncode, 2); self.assertIn("no table 'reac'", r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

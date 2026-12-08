@@ -88,6 +88,31 @@ def preflight(cfg, need):
     return ok
 
 
+def environment_report():
+    """Provenance record a researcher can attach to a reproduction report (no paths, no personal data)."""
+    rep = {"python": platform.python_version(), "platform": platform.platform(), "machine": platform.machine(),
+           "TZ": os.environ.get("TZ"), "repository_commit": None, "duckdb_python": None, "Rscript": None,
+           "renv_lock_packages": {}, "manifest_sha256": sha256(ROOT / "RELEASE_MANIFEST.csv")}
+    try:
+        rep["repository_commit"] = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True,
+                                                  text=True, timeout=30).stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        pass
+    if importlib.util.find_spec("duckdb"):
+        import duckdb
+        rep["duckdb_python"] = duckdb.__version__
+    rs = shutil.which("Rscript")
+    if rs:
+        out = subprocess.run([rs, "--version"], capture_output=True, text=True, timeout=60)
+        rep["Rscript"] = (out.stdout or out.stderr).strip().splitlines()[0] if (out.stdout or out.stderr) else "unknown"
+    lock = ROOT / "environment" / "renv.lock.json"
+    if lock.is_file():
+        d = json.loads(lock.read_text(encoding="utf-8"))
+        rep["renv_lock_R"] = d.get("R", {}).get("Version")
+        rep["renv_lock_packages"] = {k: v.get("Version") for k, v in d.get("Packages", {}).items()}
+    return rep
+
+
 def run(cmd):
     print("+", " ".join(str(c) for c in cmd), flush=True)
     r = subprocess.run([str(c) for c in cmd])
@@ -97,11 +122,14 @@ def run(cmd):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["preflight", "synthetic", "verify", "upstream", "end-to-end"])
+    ap.add_argument("command", choices=["env", "preflight", "synthetic", "verify", "upstream", "end-to-end"])
     ap.add_argument("--config")
     ap.add_argument("--out", default=None, help="output directory (default: config 'output_dir')")
     a = ap.parse_args()
     py = sys.executable
+    if a.command == "env":
+        print(json.dumps(environment_report(), indent=1))
+        return
     if a.command == "synthetic":
         if importlib.util.find_spec("duckdb") is None:
             fail("duckdb missing: pip install -r environment/requirements-reproducibility.txt")
