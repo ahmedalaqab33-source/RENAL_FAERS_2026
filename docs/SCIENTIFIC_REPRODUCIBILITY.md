@@ -1,5 +1,9 @@
 # Reproducibility of the RENAL-FAERS identity-policy study
 
+> **31 December 2026 — current manuscript evidence:** the late-December independent audit recalculated supported statistics from recovered positive-cell summary rows, reconciled exact keys and stored signals, and conducted rank-overlap and threshold sensitivity analyses. A separate annual-table audit covers 2004–2025 year labels, with a 2013–2025 contemporary subset. The audit did not replay raw FDA archives or establish equivalence to the original complete slot file. Candidate-engine tests are synthetic only. The dated record below describes earlier local exercises, not an independent requalification of the latest manuscript. See [the December revision note](DECEMBER_2026_MANUSCRIPT_UPDATE.md).
+
+## Historical evidence record — 7–8 December 2026
+
 This page states what has actually been executed, where, and with which inputs.
 Evidence date: **2026-12-07**. Execution environment: Windows 11, R 4.6.1 (ucrt),
 DuckDB 2.0.0 (R) / 2.0.1 (Python), Python 3.14.7, `TZ=UTC`.

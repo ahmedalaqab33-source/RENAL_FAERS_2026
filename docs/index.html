@@ -26,6 +26,7 @@
   <nav aria-label="Main navigation">
     <a class="brand" href="#home">RENAL-FAERS</a>
     <ul>
+      <li><a href="#december-update">Latest update</a></li>
       <li><a href="#research">Research</a></li>
       <li><a href="#architecture">Architecture</a></li>
       <li><a href="#reproducibility">Reproducibility</a></li>
@@ -41,7 +42,7 @@
   <section class="hero" id="home">
     <picture><source media="(max-width: 640px)" srcset="assets/renal-faers-research-banner-mobile.svg"><img class="banner" src="assets/renal-faers-research-banner.svg" alt="RENAL-FAERS — reproducible renal drug-safety analytics on FDA spontaneous reports" width="1280" height="320"></picture>
     <div class="hero-text">
-      <p class="lead">How much do report-identity and de-duplication choices change renal drug-safety signals in FAERS — and can every number be reproduced independently?</p>
+      <p class="lead">How much do report-identity and de-duplication choices change renal drug-safety signals in FAERS — and which parts of the evidence can be independently verified?</p>
       <p>RENAL-FAERS applies six explicit report-identity policies to the FDA legacy adverse-event files (2004–2012), compares reporting odds ratios label by label, and re-implements the analysis in independent, tested code.</p>
       <p class="actions">
         <a class="button" href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026">View the repository</a>
@@ -52,8 +53,20 @@
 
   <aside class="notice" aria-label="Scope">
     <strong>Scope</strong>
-    <p>This site and repository contain software, synthetic data and documentation only — no FAERS records, no licensed terminology and no unpublished study results. The manuscript is in preparation; no submission, acceptance or DOI is claimed.</p>
+    <p>This site and repository contain software, synthetic data and documentation only — no FAERS records, no licensed terminology and no unpublished study results. The manuscript has been revised for journal submission; no acceptance, publication or DOI is claimed.</p>
   </aside>
+
+  <section class="section" id="december-update">
+    <p class="eyebrow">31 December 2026</p>
+    <h2>Latest manuscript evidence update</h2>
+    <div class="grid3">
+      <article class="card"><h3>Numerical audit</h3><p>Independent log-scale ROR and Wald interval calculations, exact-key reconciliation and stored signal checks on recovered summary rows.</p></article>
+      <article class="card"><h3>Robustness</h3><p>Top-k rank overlap, Jaccard agreement and near-threshold sensitivity; separate synthetic qualification of candidate methods.</p></article>
+      <article class="card"><h3>Annual archive audit</h3><p>Archived 2004–2025 year labels, with a distinct 2013–2025 subset; ROR, PRR, Pearson chi-square and screening-rule checks. Not pooled with P0–P5.</p></article>
+    </div>
+    <p class="small">Earlier local source-reproduction evidence is retained as a historical record. The latest audit did not replay raw FDA archives; clinical validation and complete historical reproducibility are not established.</p>
+    <p><a href="https://github.com/ahmedalaqab33-source/RENAL_FAERS_2026/blob/main/docs/DECEMBER_2026_MANUSCRIPT_UPDATE.md">Read the full December update and evidence boundaries</a></p>
+  </section>
 
   <section class="section" id="research">
     <p class="eyebrow">Research</p>
@@ -61,7 +74,7 @@
     <div class="grid3">
       <article class="card"><h3>Clinical problem</h3><p>Medication-related harm to the kidneys is common and often preventable. Spontaneous reports are a primary post-marketing source for renal safety signals.</p></article>
       <article class="card"><h3>Analytical challenge</h3><p>One case can appear as several report versions, follow-ups replace records and identifiers occasionally collide. Each resolution choice changes the denominators of every disproportionality analysis.</p></article>
-      <article class="card"><h3>Approach</h3><p>Six identity policies, P0–P5, are applied to the same data. P3 (FDA ISR replacement, then CASE de-duplication) is the reference; results are compared label by label.</p></article>
+      <article class="card"><h3>Approach</h3><p>Six identity policies, P0–P5, are applied to the same data. P3 (ISR replacement, then CASE deduplication) is the operational comparator, not ground truth; results are compared label by label.</p></article>
     </div>
     <div class="policies" role="list" aria-label="Identity policies">
       <span role="listitem"><b>P0</b>row level</span><span role="listitem"><b>P1</b>ISR latest</span><span role="listitem"><b>P2</b>CASE de-dup</span><span role="listitem" class="ref"><b>P3</b>reference</span><span role="listitem"><b>P4</b>supported replace</span><span role="listitem"><b>P5</b>exclude collisions</span>
@@ -82,6 +95,7 @@
   <section class="section" id="reproducibility">
     <p class="eyebrow">Reproducibility</p>
     <h2>Who can reproduce what</h2>
+    <p class="small">The tier diagram describes the earlier 7–8 December local evidence and public software framework, not a fresh source replay of the latest revision.</p>
     <figure class="diagram"><picture><source media="(max-width: 640px)" srcset="assets/reproducibility-tiers-mobile.svg"><img src="assets/reproducibility-tiers.svg" alt="Reproducibility tiers: Tier 1 synthetic validation is public and runs in CI; Tiers 2 to 4 were executed on the author's workstation with private inputs; clinical adjudication and terminology licensing remain open." loading="lazy" width="1200" height="520"></picture></figure>
     <div class="grid2">
       <div class="card">
@@ -110,9 +124,9 @@ python reproduce.py synthetic      # expected: Ran 25 tests ... OK</code></pre>
     <h2>Evidence before claims</h2>
     <figure class="diagram"><picture><source media="(max-width: 640px)" srcset="assets/quality-control-mobile.svg"><img src="assets/quality-control.svg" alt="Quality-control framework: input validation, release integrity, declared-tolerance reconciliation, deterministic checkpointed runs, cross-platform CI and disclosure controls." loading="lazy" width="1200" height="430"></picture></figure>
     <div class="grid3">
-      <article class="card status ok"><h3>Verified</h3><p>Independent re-derivation of all statistics and publication tables; end-to-end re-execution from FDA archives; byte-identical outputs from a restored R environment; cross-platform CI.</p></article>
+      <article class="card status ok"><h3>Scoped verification</h3><p>Earlier local reproduction and environment evidence are documented separately. The latest manuscript audit checks recovered numerical outputs, not raw-source policy replay. Public CI uses synthetic fixtures.</p></article>
       <article class="card status warn"><h3>Open</h3><p>Expert adjudication of endpoint terms is unsigned; terminology licence scope is on hold; the endpoint is lexical and not clinically validated.</p></article>
-      <article class="card status"><h3>Not recoverable</h3><p>Some original analysis and figure scripts were lost; their outputs were re-derived by independent code instead.</p></article>
+      <article class="card status"><h3>Not recoverable</h3><p>Some historical analysis artifacts and original figure scripts were not recovered for the latest audit; complete source-to-publication equivalence is not established.</p></article>
     </div>
   </section>
 
