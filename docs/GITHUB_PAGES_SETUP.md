@@ -1,7 +1,9 @@
-# GitHub Pages setup
+# Research website deployment
 
-A static, responsive website is prepared at docs/index.html with local CSS and image assets. It has no external fonts, JavaScript libraries, trackers, remote images, or build system.
+[RENAL-FAERS on GitHub Pages](https://ahmedalaqab33-source.github.io/RENAL_FAERS_2026/) publishes from the main branch and /docs directory. Treat every file in that directory as public. Keep private inputs, manuscript files and terminology exports outside the checkout.
 
-After review, configure repository Pages to publish from the main branch and /docs folder, or select a reviewed Actions deployment workflow. Do not deploy from the enhancement branch. After merge, test the live page on desktop and mobile and confirm images and links before sharing.
+## Verify an update
 
-**Deployment state:** files prepared on the enhancement branch; not deployed and no Pages URL is asserted.
+1. Run `python -B -m unittest discover -s tests -p test_documentation.py` in a clean checkout. Review the diff for disclosure risks.
+2. After the pull request checks pass and the change merges, match the Pages deployment to the merged commit.
+3. Check the live heading, audit guide link, local stylesheet and desktop and mobile images. Confirm the clinical and historical evidence limits remain visible. A successful build alone does not verify the served content.
