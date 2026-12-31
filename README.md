@@ -13,13 +13,24 @@
 
 **Large-scale pharmacovigilance, drug-safety analytics and reproducible clinical data science.**
 
-RENAL-FAERS studies how the way spontaneous adverse-event reports are *identified and de-duplicated* changes renal drug-safety signals in the FDA Adverse Event Reporting System (FAERS). It pairs a historical analysis of the FDA legacy AERS files (2004–2012) with independently written reproduction software, synthetic validation fixtures and cross-platform continuous integration.
+RENAL-FAERS studies how the way spontaneous adverse-event reports are *identified and de-duplicated* changes renal drug-safety signals in the FDA Adverse Event Reporting System (FAERS). It pairs a historical analysis of the FDA legacy AERS files (2004–2012) with independently written reproduction software, synthetic validation fixtures and cross-platform continuous integration. The late-December manuscript revision adds a scoped recovered-result audit, signal-prioritisation sensitivity and a separate annual-table audit.
 
 [**Research website**](https://ahmedalaqab33-source.github.io/RENAL_FAERS_2026/) · [Quickstart](#quickstart) · [Scientific reproducibility](docs/SCIENTIFIC_REPRODUCIBILITY.md) · [Methods](docs/RENAL_ROBUST_PUBLIC_METHODS.md) · [Data availability](DATA_AVAILABILITY.md) · [Cite](#citation)
 
-> **Scope.** This public repository contains software, synthetic data and documentation. It contains no FAERS records, no licensed terminology and no unpublished study results. The associated manuscript is in preparation; no submission, acceptance or DOI is claimed.
+> **Scope.** This public repository contains software, synthetic data and documentation. It contains no FAERS records, no licensed terminology and no unpublished study results. The associated manuscript has been revised for journal submission; no acceptance, publication or DOI is claimed.
 
 ---
+
+## December 2026 research update
+
+The latest manuscript revision strengthens the methodological evidence while narrowing claims to what was actually verified. The public update documents the audit design, not unpublished findings.
+
+- **Independent numerical audit:** log-scale ROR, standard errors, Wald intervals, exact-key reconciliation, signal labels and transition accounting from recovered summary rows.
+- **Signal stability:** top-k rank overlap, Jaccard agreement and near-threshold sensitivity, evaluated on common estimable pairs.
+- **Annual archive audit:** 2004–2025 year-labelled tables, with a separately described 2013–2025 contemporary subset; ROR, PRR, Pearson chi-square and screening-rule checks. This is distinct from the historical P0–P5 comparison.
+- **Evidence boundaries:** synthetic statistical-helper and candidate-engine checks, terminology provenance, and transparent documentation of unavailable sources. No end-to-end replay of raw archives is claimed for the latest audit.
+
+[**Read the December manuscript update**](docs/DECEMBER_2026_MANUSCRIPT_UPDATE.md) · [Evidence and limitations](docs/SCIENTIFIC_REPRODUCIBILITY.md) · [Changelog](CHANGELOG.md)
 
 ## Research overview
 
@@ -29,19 +40,19 @@ RENAL-FAERS studies how the way spontaneous adverse-event reports are *identifie
 
 **Research question.** How much do report-identity and de-duplication choices change analytical units, reporting odds ratios and signal classification in a renal pharmacovigilance workflow?
 
-**Approach.** Six explicit identity policies (P0–P5), ranging from naive row counting to FDA-recommended ISR replacement followed by CASE de-duplication (P3, the reference), are applied to the same legacy data, and their results are compared label by label. Because analytical choices are the object of study, every step is made reproducible and independently re-implemented.
+**Approach.** Six explicit identity policies (P0–P5), ranging from naive row counting to FDA-recommended ISR replacement followed by CASE de-duplication (P3, the reference), are applied to the same legacy data, and their results are compared label by label. Because analytical choices are the object of study, the analysis distinguishes numerical verification, synthetic validation, and the limits of historical upstream reproducibility.
 
-## Verified highlights
+## Historical software and local evidence (7–8 December 2026)
 
-All items below were executed and checked; study values are deliberately not shown here.
+The following items are recorded in the earlier repository evidence. They are not a fresh verification of the late-December manuscript evidence set; study values are deliberately not shown here.
 
 | | Verified result |
 |---|---|
-| Independent numerical reproduction | Every downstream statistic was re-derived from 2×2 counts by separate code and matched the frozen results within tolerances declared *before* comparison |
+| Independent numerical reproduction | Compared downstream statistics were re-derived from 2×2 counts and matched the earlier frozen results within declared tolerances |
 | End-to-end from source archives | The 35 FDA legacy quarterly archives were re-ingested with the original scripts; source manifest and policy outputs were byte-identical to the frozen run |
 | Publication tables | All six manuscript tables numerically reproduced, including every cell of the sensitivity table |
 | Reproducible environment | The R lockfile was restored into an empty, isolated library; the original policy stage then reproduced its outputs byte-for-byte |
-| Deterministic execution | Repeat runs of the reproduction pipeline and figure reconstruction are byte-identical |
+| Deterministic execution | Earlier independent pipeline repeat runs were byte-identical; reconstructed figures were not byte-identical to original figures |
 | Automated quality control | 25 synthetic scientific tests plus the engineering suites run on Windows and Ubuntu for every pull request |
 | External-researcher test | A fresh clone on a clean environment installs and passes the documented workflow |
 
@@ -56,9 +67,11 @@ All items below were executed and checked; study values are deliberately not sho
 | Tier | What it demonstrates | Who can run it |
 |---|---|---|
 | **1 · Synthetic** | Policy logic, contingency tables, statistics, regression detection and checkpointing on a hand-derived fixture | **Anyone** — `python reproduce.py synthetic` |
-| **2 · Numerical** | Independent re-derivation of all statistics from 2×2 counts | Author; needs frozen references |
+| **2 · Numerical** | Independent re-derivation of supported statistics from 2×2 counts | Author; needs recovered or frozen references |
 | **3 · Publication outputs** | Tables numerically reproduced; figures independently reconstructed (not byte-identical to the originals) | Author |
 | **4 · End-to-end** | FDA archives → original ingestion and policy scripts → independent statistics | Author; needs private collision registers and a renal dictionary derived from licensed terminology |
+
+The diagram and tiers describe the earlier software framework. The current manuscript audit is a scoped numerical verification and does not establish a new Tier 4 replay.
 
 Details, evidence and limits: [docs/SCIENTIFIC_REPRODUCIBILITY.md](docs/SCIENTIFIC_REPRODUCIBILITY.md) · inputs and access: [DATA_AVAILABILITY.md](DATA_AVAILABILITY.md).
 
@@ -130,8 +143,8 @@ python -B -I tools/ci_bootstrap.py --output ../atlas-check-output --work-dir ../
 
 | Verified | Not resolved |
 |---|---|
-| Independent reproduction of statistics and tables; end-to-end re-execution from FDA archives (author workstation) | Public reproduction of Tiers 2–4 — private inputs are not distributable |
-| Byte-identical outputs from a restored R environment | Some original analysis and figure scripts are unrecoverable; their outputs were re-derived instead |
+| Earlier author-workstation evidence and late-December recovered-row numerical audit (separate evidence stages) | Full source-to-publication replay for the latest revision and public reproduction of private inputs are not established |
+| Earlier documented R environment restoration | Original source acquisition logs, scripts and full slot-file equivalence were not independently requalified for the latest revision |
 | Endpoint terms checked post hoc against a licensed terminology release | The renal endpoint is lexical and **not clinically validated**; expert adjudication is unsigned; terminology licence scope is on hold |
 | Cross-platform CI and an external-researcher test | Historical time-zone diagnostics remain unexplained |
 
