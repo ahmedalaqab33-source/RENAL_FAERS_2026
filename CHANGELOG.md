@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — manuscript-aligned documentation, 2026-12-31
+
+- Documents the late-December recovered-result numerical audit, exact-key and signal-transition reconciliation, top-k/Jaccard overlap, near-threshold sensitivity, and a separate annual archive audit (2004–2025; contemporary subset 2013–2025).
+- Distinguishes the latest evidence package from the 7–8 December local source-reproduction record; does not claim a fresh raw-source replay, complete historical reproducibility, clinical validation or causal inference.
+- Clarifies public software versus private analytical materials and terminology restrictions; aligns the README, evidence note, methods, data availability and research website.
+- Preserves version 0.2.0 and prior evidence history. Documentation only: no study data, unpublished results, new tag, DOI, manuscript publication or analysis execution is asserted.
+
 ## 0.2.0 — 2026-12-08 (first stable release)
 
 First versioned release of the RENAL-FAERS research software. Public content is software, synthetic data and documentation; study data, licensed terminology and unpublished results are not included.
