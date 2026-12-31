@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-import io
+from decimal import Decimal, InvalidOperation
 import json
 import math
 import sys
@@ -30,9 +30,16 @@ NA = {"", "NA", "NaN", "nan", "None"}
 
 
 def load(path: Path):
-    text = Path(path).read_text(encoding="utf-8-sig")
-    lines = [ln for ln in text.splitlines() if not ln.startswith("#")]
-    return list(csv.DictReader(io.StringIO("\n".join(lines))))
+    """Stream records, allowing provenance comments only before the header."""
+    with Path(path).open(encoding="utf-8-sig", newline="") as stream:
+        header = next((line for line in stream if not line.startswith("#")), "")
+        fields = next(csv.reader([header], strict=True))
+        if not fields or any(not f.strip() for f in fields) or len(set(fields)) != len(fields):
+            raise ValueError("empty or ambiguous CSV header")
+        for row in csv.DictReader(stream, fieldnames=fields, strict=True):
+            if None in row or None in row.values():
+                raise ValueError("ragged CSV record")
+            yield row
 
 
 def norm_bool(v):
@@ -47,19 +54,32 @@ def compare_value(exp, rec, exact):
     if exact:
         e, r = norm_bool(exp), norm_bool(rec)
         try:
-            ok = float(e) == float(r)
-        except ValueError:
+            x, y = Decimal(e), Decimal(r)
+            ok = x.is_finite() and y.is_finite() and x == y
+        except InvalidOperation:
             ok = e == r
         return ok, None, None
     e, r = float(exp), float(rec)
+    if not math.isfinite(e) or not math.isfinite(r):
+        return False, None, None
     ad = abs(e - r)
     rd = ad / abs(e) if e != 0 else (0.0 if ad == 0 else math.inf)
     return (ad <= ABS_TOL or rd <= REL_TOL), ad, rd
 
 
 def run(spec: list[dict]):
+    if not isinstance(spec, list) or not spec:
+        raise ValueError("no comparisons specified")
+    ids = set()
     detail, summary = [], []
     for c in spec:
+        if not c["id"] or c["id"] in ids or not isinstance(c["keys"], list) or not c["keys"]:
+            raise ValueError("invalid comparison identifier or keys")
+        ids.add(c["id"])
+        if not isinstance(c["columns"], dict) or not c["columns"] or set(c.get("exact", [])) - c["columns"].keys():
+            raise ValueError("invalid comparison columns")
+        if set(c.get("text", [])) - c["columns"].keys():
+            raise ValueError("unknown text column")
         exp_rows, rec_rows = load(c["expected"]), load(c["recomputed"])
         key_map = c.get("key_map", {})
         vmap = c.get("value_map", {})
@@ -70,33 +90,37 @@ def run(spec: list[dict]):
         def rkey(r):
             return tuple(r[key_map.get(k, k)] for k in c["keys"])
 
-        rec_idx = {}
-        dup = 0
+        def checked(key):
+            if any(not v.strip() or v.strip() in NA for v in key):
+                raise ValueError("missing comparison key")
+            return key
+
+        rec_idx, seen = {}, set()
+        dup = n_pass = n_fail = missing = n_rec = n_exp = compared = 0
         for r in rec_rows:
-            k = rkey(r)
+            n_rec += 1
+            k = checked(rkey(r))
             dup += k in rec_idx
             rec_idx[k] = r
-        exp_keys = [ekey(r) for r in exp_rows]
-        dup += len(exp_keys) - len(set(exp_keys))
-        n_pass = n_fail = 0
-        missing = 0
-        if dup:  # duplicate keys make the comparison ambiguous: never let one row silently win
-            n_fail += dup
-            detail.append({"check": c["id"], "key": "<duplicates>", "column": "<row>", "expected": "unique keys",
-                           "recomputed": f"{dup} duplicate key(s)", "abs_diff": "", "rel_diff": "",
-                           "tolerance": "exact", "status": "FAIL"})
         for er in exp_rows:
-            k = ekey(er)
+            n_exp += 1
+            k = checked(ekey(er))
+            dup += k in seen
+            seen.add(k)
             rr = rec_idx.get(k)
             if rr is None:
                 missing += 1
-                n_fail += 1
                 detail.append({"check": c["id"], "key": "|".join(k), "column": "<row>", "expected": "present",
                                "recomputed": "absent", "abs_diff": "", "rel_diff": "", "tolerance": "exact", "status": "FAIL"})
                 continue
             for ecol, rcol in c["columns"].items():
                 exact = ecol in c.get("exact", [])
-                ok, ad, rd = compare_value(er[ecol], rr[rcol], exact)
+                if ecol in c.get("text", []):
+                    ok, ad, rd = er[ecol] == rr[rcol], None, None
+                    exact = True
+                else:
+                    ok, ad, rd = compare_value(er[ecol], rr[rcol], exact)
+                compared += 1
                 n_pass += ok
                 n_fail += not ok
                 if not ok or c.get("record_all", False):
@@ -105,12 +129,26 @@ def run(spec: list[dict]):
                                    "rel_diff": "" if rd is None else rd,
                                    "tolerance": "exact" if exact else f"abs<={ABS_TOL} or rel<={REL_TOL}",
                                    "status": "PASS" if ok else "FAIL"})
-        extra = len(rec_rows) - (len(exp_rows) - missing)
-        summary.append({"check": c["id"], "expected_file": str(c["expected"]), "expected_rows": len(exp_rows),
-                        "recomputed_rows": len(rec_rows), "unmatched_expected_rows": missing,
-                        "extra_recomputed_rows": extra, "values_compared": n_pass + n_fail,
+        if not n_exp:
+            raise ValueError("empty reference table")
+        def issue(key, expected, actual):
+            detail.append({"check": c["id"], "key": key, "column": "<row>", "expected": expected,
+                           "recomputed": actual, "abs_diff": "", "rel_diff": "",
+                           "tolerance": "exact", "status": "FAIL"})
+
+        if dup:
+            issue("<duplicates>", "unique across each input", f"{dup} duplicate occurrence(s)")
+        extra = 0
+        for key in rec_idx:
+            if key not in seen:
+                extra += 1
+                issue("|".join(key), "absent", "present")
+
+        summary.append({"check": c["id"], "expected_file": str(c["expected"]), "expected_rows": n_exp,
+                        "recomputed_rows": n_rec, "unmatched_expected_rows": missing,
+                        "extra_recomputed_rows": extra, "duplicate_occurrences": dup, "values_compared": compared,
                         "values_pass": n_pass, "values_fail": n_fail,
-                        "status": "PASS" if n_fail == 0 and extra == 0 else "FAIL"})
+                        "status": "PASS" if not (dup or missing or n_fail or extra) else "FAIL"})
     return summary, detail
 
 

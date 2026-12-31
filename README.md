@@ -23,6 +23,8 @@ RENAL-FAERS studies how the way spontaneous adverse-event reports are *identifie
 
 ## December 2026 research update
 
+[Run the offline audit checks](docs/AUDIT.md) with Python and no external packages. The checks exercise synthetic count tables and deliberately corrupted comparisons. They do not certify manuscript results.
+
 The latest manuscript revision strengthens the methodological evidence while narrowing claims to what was actually verified. The public update documents the audit design, not unpublished findings.
 
 - **Independent numerical audit:** log-scale ROR, standard errors, Wald intervals, exact-key reconciliation, signal labels and transition accounting from recovered summary rows.

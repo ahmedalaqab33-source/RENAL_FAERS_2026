@@ -26,6 +26,7 @@ main{max-width:1180px;margin:auto;padding:0 1.25rem}
 .section h2{font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.2;color:var(--navy);margin:.2rem 0 1.2rem}
 .eyebrow{font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--teal);margin:0}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;margin-top:1rem}
+ol.grid3{list-style:none;padding:0}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .grid2>*,.grid3>*,.split>*,.links>*{min-width:0}
 main,.card,.notice p{overflow-wrap:anywhere}
