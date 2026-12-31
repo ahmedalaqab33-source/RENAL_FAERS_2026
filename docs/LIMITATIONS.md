@@ -1,5 +1,7 @@
 # Known limitations and open gates
 
+**31 December 2026:** the latest recovered-result audit does not establish raw-source replay, original complete slot-file equivalence, historical policy correctness or clinical endpoint validity. The annual archive audit is distinct from the pooled comparison and does not establish source completeness. Earlier local reproduction evidence is preserved separately. See [the December manuscript update](DECEMBER_2026_MANUSCRIPT_UPDATE.md).
+
 ## Of this repository
 - Synthetic fixtures only. The contracts are tested, but clinical or scientific validity is not.
 - Hosted status must be checked for the exact proposed commit; historical runs do not certify this tree.
